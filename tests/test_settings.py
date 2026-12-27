@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from plejet_jp.settings import Ligatures, SettingsError, Weight, load_settings
+from plejet_jp.settings import Ligatures, SettingsError, Weight, load_settings, load_version
 
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 
@@ -52,3 +52,13 @@ def test_mistakes_are_rejected(
 
     with pytest.raises(SettingsError, match=message):
         load_settings(config_dir)
+
+
+def test_version_comes_from_the_project_file(tmp_path: Path) -> None:
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text('[project]\nversion = "1.2.3"\n', encoding="utf-8")
+    assert load_version(pyproject) == "1.2.3"
+
+    pyproject.write_text('[project]\nversion = "1.2"\n', encoding="utf-8")
+    with pytest.raises(SettingsError, match="の形で書きます"):
+        load_version(pyproject)

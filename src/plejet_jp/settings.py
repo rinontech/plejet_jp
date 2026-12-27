@@ -97,6 +97,15 @@ def load_character_rules(path: Path) -> CharacterRules:
     )
 
 
+def load_version(pyproject: Path) -> str:
+    """版の正本はpyproject.toml。"""
+    project = _read(pyproject).get("project")
+    version = project.get("version") if isinstance(project, dict) else None
+    if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise SettingsError(f"{pyproject.name}: project.version は 1.2.3 の形で書きます")
+    return version
+
+
 def _material(table: dict[str, Any], where: str) -> Material:
     _require_keys(table, {"id", "version", "url", "sha256", "files"}, where)
     material_id = _get(table, "id", str, where)

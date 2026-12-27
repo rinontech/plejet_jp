@@ -22,6 +22,19 @@ uv run plejet fetch
 - SHA-256が一致しなければ止まります。キャッシュが壊れた場合は、表示されたファイルを削除して実行し直してください
 - 材料の版、URL、SHA-256は`config/materials.toml`にあります
 
+## ビルドと検査
+
+```sh
+uv run plejet build --family PlejetJP
+uv run plejet inspect
+```
+
+- `plejet build`は、フォントを`build/fonts/`に作ります。`--weight regular`か`--weight bold`で、太さを1つに絞れます。1ファイルに約10秒かかります
+- `plejet inspect`は、`build/fonts/`のフォントを読み、公開の条件（字幅、行の高さ、収録文字、合字、名前、ライセンスの表記）を確かめます
+- 今ビルドできるのは、`PlejetJP`と`PlejetJP35`だけです。NF版とNL版は、これから作ります
+- `plejet build`に`--hinting`を付けると、ttfautohintでヒントを付けます。`uv run python scripts/hinting_trial.py`は、ヒントあり・なしの見比べ用フォント（公開しません）と見本のHTMLを、`build/hinting_trial/`に作ります
+- 同じ材料と同じ版からは、同じ内容のファイルができます（日時は固定しています）
+
 ## checkコマンド
 
 ```sh
@@ -42,6 +55,7 @@ Ruff（lintと書式）、mypy（型）、pytestを並列に実行し、失敗�
 | `tests/` | テスト |
 | `roadmap/` | スペックシート、実装計画、タスク、検証項目、変更の記録 |
 | `.cache/` | 取得した材料（Gitの対象外） |
+| `build/` | ビルドしたフォント（Gitの対象外） |
 
 ビルド用のコードはMITライセンス（`LICENSE`）です。
 
@@ -49,3 +63,4 @@ Ruff（lintと書式）、mypy（型）、pytestを並列に実行し、失敗�
 
 - 「何を作るか」は`config/`のTOML、「どう作るか」は`src/`の処理に分けます
 - 設定の誤り、SHA-256の不一致は、黙って飛ばさず、その場で止めます
+- 完成品の検査（`src/plejet_jp/inspection/`）は、フォントファイルだけを読みます。合成のコードを呼びません（作る側と調べる側で、同じ誤りを共有しないため）
