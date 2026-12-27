@@ -2,7 +2,7 @@
 
 ## Phase 1: 開発環境と材料の取得
 Phaseの推奨: Sonnet・high以上
-- [ ] T1-1 【ユーザー】uvを導入する（`winget install astral-sh.uv`。導入後にVSCodeを再起動する）
+- [x] T1-1 【ユーザー】uvを導入する（`winget install astral-sh.uv`。導入後にVSCodeを再起動する）
 - [ ] T1-2 【エージェント】プロジェクトの雛形を作る（`pyproject.toml`、`uv.lock`、`.python-version`、`src/plejet_jp/`、`.gitignore`への`.cache/`と`build/`の追加、`LICENSE`）
   - 依存: T1-1
 - [ ] T1-3 【エージェント】checkコマンド（`scripts/check.py`）を作る。Ruff、mypy、pytestを並列に実行し、失敗した部分だけを表示する
