@@ -31,7 +31,6 @@ uv run plejet inspect
 
 - `plejet build`は、フォントを`build/fonts/`に作ります。`--weight regular`か`--weight bold`で、太さを1つに絞れます。1ファイルに約13秒かかります
 - `plejet inspect`は、`build/fonts/`のフォントを読み、公開の条件（字幅、行の高さ、収録文字、合字、名前、ライセンスの表記）を確かめます
-- NL版は、まだビルドできません（これから作ります）
 - どのフォントにも、最後にttfautohintでヒントを付けます（Windowsの表示倍率100%で、小さい文字を読みやすくするため）
 - 同じ材料と同じ版からは、同じ内容のファイルができます（日時は固定しています）
 

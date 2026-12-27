@@ -46,6 +46,13 @@ def compose(base: TTFont, sources: Sequence[GlyphSource]) -> TTFont:
     return remove_unused(base)
 
 
+class UnusedRemoval:
+    """後処理で機能を外したあとに、たどれなくなった字形を取り除く。"""
+
+    def apply(self, font: TTFont) -> TTFont:
+        return remove_unused(font)
+
+
 def remove_unused(font: TTFont) -> TTFont:
     """文字からも機能からもたどれない字形と、使われない処理を取り除く。"""
     options = Options(

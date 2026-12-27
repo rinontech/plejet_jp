@@ -24,20 +24,39 @@ class DiscretionaryLigatures:
         for record in table.FeatureList.FeatureRecord:
             if record.FeatureTag == CONTEXTUAL_ALTERNATES:
                 record.FeatureTag = DISCRETIONARY_LIGATURES
-        _sort_features(table)
+        records = table.FeatureList.FeatureRecord
+        # OpenTypeの決まりで、機能はタグの順に並べる
+        _arrange_features(table, sorted(range(len(records)), key=lambda i: records[i].FeatureTag))
         return font
 
 
-def _sort_features(table: Any) -> None:
-    """機能をタグの順に並べ直し（OpenTypeの決まり）、各言語からの参照番号も直す。"""
+class NoLigatures:
+    """合字の機能（calt）を取り除く。使われなくなった字形と処理は、後の除去に任せる。"""
+
+    def apply(self, font: TTFont) -> TTFont:
+        table = font["GSUB"].table
+        records = table.FeatureList.FeatureRecord
+        kept = [i for i, r in enumerate(records) if r.FeatureTag != CONTEXTUAL_ALTERNATES]
+        if len(kept) == len(records):
+            raise FeatureError("合字の除去には、caltのあるフォントが必要です")
+        _arrange_features(table, kept)
+        return font
+
+
+def _arrange_features(table: Any, order: list[int]) -> None:
+    """機能を、order（今の番号の並び）のとおりにする。各言語からの参照番号も直す。
+
+    orderにない機能は取り除く。
+    """
     records = table.FeatureList.FeatureRecord
-    order = sorted(range(len(records)), key=lambda index: records[index].FeatureTag)
     new_index = {old: new for new, old in enumerate(order)}
     table.FeatureList.FeatureRecord = [records[old] for old in order]
     for language in _languages(table):
-        language.FeatureIndex = sorted(new_index[old] for old in language.FeatureIndex)
-        if language.ReqFeatureIndex != 0xFFFF:
-            language.ReqFeatureIndex = new_index[language.ReqFeatureIndex]
+        language.FeatureIndex = sorted(
+            new_index[old] for old in language.FeatureIndex if old in new_index
+        )
+        # 0xFFFFは「必須の機能なし」
+        language.ReqFeatureIndex = new_index.get(language.ReqFeatureIndex, 0xFFFF)
 
 
 def _languages(table: Any) -> Iterator[Any]:

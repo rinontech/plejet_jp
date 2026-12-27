@@ -12,7 +12,6 @@ from plejet_jp.glyph_sources.base import GlyphSourceError
 from plejet_jp.hinting import HintingError
 from plejet_jp.inspection.runner import inspect_file
 from plejet_jp.materials import MaterialError, fetch
-from plejet_jp.recipe import RecipeError
 from plejet_jp.settings import Settings, SettingsError, Weight, load_settings, load_version
 
 # このツールはリポジトリの中で使う。設定とキャッシュはリポジトリの直下を基準にする
@@ -26,7 +25,6 @@ COMPLETE_MATERIALS = ("jetbrains_mono", "plex_sans_jp")
 ERRORS = (
     SettingsError,
     MaterialError,
-    RecipeError,
     GlyphSourceError,
     CompositionError,
     FeatureError,

@@ -52,6 +52,16 @@ def test_symbols_win_only_in_the_private_use_area(project: Path) -> None:
     assert "Nerd Fonts" in font["name"].getDebugName(0)
 
 
+def test_nl_families_have_no_ligatures(project: Path) -> None:
+    assert main(["build", "--family", "PlejetJP NL", "--weight", "regular"], root=project) == 0
+
+    font = TTFont(built(project, "PlejetJPNL-Regular.ttf"))
+    tags = {record.FeatureTag for record in font["GSUB"].table.FeatureList.FeatureRecord}
+    assert not {"calt", "dlig"} & tags
+    assert {"zero", "ss01"} <= tags
+    assert "equal_greater.liga" not in font.getGlyphOrder()
+
+
 def test_builds_are_reproducible(project: Path) -> None:
     arguments = ["build", "--family", "PlejetJP", "--weight", "regular"]
     main(arguments, root=project)

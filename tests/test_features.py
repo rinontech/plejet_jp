@@ -5,7 +5,8 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from sample_fonts import make_latin_font
 
-from plejet_jp.features import DiscretionaryLigatures, FeatureError
+from plejet_jp.composer import UnusedRemoval
+from plejet_jp.features import DiscretionaryLigatures, FeatureError, NoLigatures
 
 
 def shape(
@@ -54,3 +55,27 @@ def test_a_font_without_ligatures_stops() -> None:
 
     with pytest.raises(FeatureError):
         DiscretionaryLigatures().apply(font)
+
+
+@pytest.mark.parametrize("language", ["en", "tr"])
+def test_no_ligatures_removes_only_calt(language: str) -> None:
+    font = NoLigatures().apply(make_latin_font())
+
+    for features in ({}, {"calt": True}, {"dlig": True}):
+        assert shape(font, "=>", features, language) == ["equal", "greater"]
+    assert shape(font, "0a", {"zero": True}, language) == ["zero.zero", "a"]
+    assert shape(font, "0a", {"ss01": True}, language) == ["zero", "a.ss01"]
+
+
+def test_unreachable_ligature_glyphs_are_removed() -> None:
+    font = UnusedRemoval().apply(NoLigatures().apply(make_latin_font()))
+
+    assert "equal_greater.liga" not in font.getGlyphOrder()
+    assert {"zero.zero", "a.ss01"} <= set(font.getGlyphOrder())
+
+
+def test_removing_ligatures_needs_calt() -> None:
+    font = NoLigatures().apply(make_latin_font())
+
+    with pytest.raises(FeatureError):
+        NoLigatures().apply(font)
