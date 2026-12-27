@@ -1,6 +1,6 @@
 """ファミリーの定義から、土台、供給元の並び、後処理の並びを組み立てる。
 
-記号と合字の有無を見て分岐するのは、このモジュールだけ。
+記号と合字の有無を見て、合成の内容を変えるのは、このモジュールだけ。
 """
 
 from collections.abc import Mapping, Sequence
@@ -62,7 +62,12 @@ def make_recipe(
     copyrights = [JETBRAINS_MONO_COPYRIGHT, IBM_PLEX_COPYRIGHT]
     sources: list[GlyphSource] = [
         LatinSource(base, cell, characters.latin_excluded),
-        JapaneseSource(TTFont(materials[JAPANESE][weight]), cell, characters.half_width),
+        JapaneseSource(
+            TTFont(materials[JAPANESE][weight]),
+            cell,
+            characters.half_width,
+            base["OS/2"].sCapHeight,
+        ),
     ]
     if family.symbols:
         private_use, others = make_symbol_sources(TTFont(materials[SYMBOLS][weight]), cell)

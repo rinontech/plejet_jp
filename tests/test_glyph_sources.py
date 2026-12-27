@@ -12,6 +12,8 @@ from plejet_jp.glyph_sources.visible_space import VisibleSpaceSource
 CELL = CellMetrics(half=540, full=1080, ascent=1020, descent=-300)
 KEEP_HEIGHT = (range(0x2580, 0x25A0),)
 EXCLUDED = frozenset({0xFF5B})
+# 1:2で縮めたあとの、欧文の大文字の高さ
+CAP_HEIGHT = 657
 
 
 def box(outline: object) -> tuple[int, ...]:
@@ -93,7 +95,7 @@ def test_latin_width_must_match_the_cell() -> None:
     ],
 )
 def test_japanese_placement(codepoint: int, advance: int, expected: tuple[int, ...]) -> None:
-    source = JapaneseSource(make_japanese_font(), CELL, frozenset({0x2011, 0x2002}))
+    source = JapaneseSource(make_japanese_font(), CELL, frozenset({0x2011, 0x2002}), CAP_HEIGHT)
 
     placed = source.glyph(codepoint)
 
@@ -101,8 +103,15 @@ def test_japanese_placement(codepoint: int, advance: int, expected: tuple[int, .
     assert box(placed.outline) == expected
 
 
+def test_joining_mark_is_lifted_above_tall_letters() -> None:
+    source = JapaneseSource(make_japanese_font(), CELL, frozenset(), cap_height=730)
+
+    # 下端は、大文字の高さより30上。形と左右の位置は変えない
+    assert box(source.glyph(0x0361).outline) == (-290, 760, 290, 912)
+
+
 def test_japanese_blank_glyphs_keep_the_width() -> None:
-    source = JapaneseSource(make_japanese_font(), CELL, frozenset({0x2011, 0x2002}))
+    source = JapaneseSource(make_japanese_font(), CELL, frozenset({0x2011, 0x2002}), CAP_HEIGHT)
 
     assert source.glyph(0x2002).advance == 540
     assert source.glyph(0x2002).outline.numberOfContours == 0

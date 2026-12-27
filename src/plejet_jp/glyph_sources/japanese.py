@@ -23,16 +23,21 @@ VOICED_MARKS = frozenset({0x3099, 0x309A})
 ENCLOSING_MARKS = frozenset({0x20DD, 0x20DE})
 # 2字をつなぐ弧。直前の字と次の字の境目を中心に置く
 JOINING_MARKS = frozenset({0x0361})
+# 弧の下端と、欧文の大文字や背の高い字の上端との間に空ける高さ
+JOINING_GAP = 30
 
 
 class JapaneseSource:
-    def __init__(self, font: TTFont, cell: CellMetrics, half_width: Set[int]) -> None:
-        """half_widthは、例外として半角にする文字。"""
+    def __init__(
+        self, font: TTFont, cell: CellMetrics, half_width: Set[int], cap_height: int
+    ) -> None:
+        """half_widthは、例外として半角にする文字。cap_heightは、欧文の大文字の高さ。"""
         if font["head"].unitsPerEm != UNITS_PER_EM:
             raise GlyphSourceError(f"和文のフォントの1emが{UNITS_PER_EM}ではありません")
         self._font = font
         self._cell = cell
         self._half_width = half_width
+        self._cap_height = cap_height
         self._names: dict[int, str] = font.getBestCmap()
 
     def codepoints(self) -> frozenset[int]:
@@ -58,7 +63,9 @@ class JapaneseSource:
             right_edge = -(self._cell.full - advance) / 2 - outline.xMin
             return transformed(outline, dx=right_edge - outline.xMax)
         if codepoint in JOINING_MARKS:
-            return transformed(outline, dx=-advance / 2)
+            # 欧文を縮めない3:5などでは、元の高さだと背の高い字に重なるので、持ち上げる
+            lift = max(0, self._cap_height + JOINING_GAP - outline.yMin)
+            return transformed(outline, dx=-advance / 2, dy=lift)
         previous = self._cell.full if codepoint in ENCLOSING_MARKS else self._cell.half
         return transformed(outline, dx=-(previous + advance) / 2)
 
