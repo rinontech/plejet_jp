@@ -31,12 +31,24 @@ def test_build_one_file(project: Path) -> None:
     assert font["name"].getDebugName(6) == "PlejetJP-Bold"
 
 
-def test_the_ratio_comes_only_from_the_settings(project: Path) -> None:
-    assert main(["build", "--family", "PlejetJP35", "--weight", "regular"], root=project) == 0
+@pytest.mark.parametrize(
+    ("family", "file_stem"),
+    [
+        ("PlejetJP35", "PlejetJP35"),
+        ("PlejetJP35 NF", "PlejetJP35NF"),
+        ("PlejetJP35 NL", "PlejetJP35NL"),
+        ("PlejetJP35 NL NF", "PlejetJP35NLNF"),
+    ],
+)
+def test_the_ratio_comes_only_from_the_settings(project: Path, family: str, file_stem: str) -> None:
+    assert main(["build", "--family", family, "--weight", "regular"], root=project) == 0
 
-    font = TTFont(built(project, "PlejetJP35-Regular.ttf"))
+    font = TTFont(built(project, f"{file_stem}-Regular.ttf"))
     advances = {advance for advance, _ in font["hmtx"].metrics.values()}
     assert advances == {0, 600, 1000}
+    # 欧文は縮めない
+    a = font["glyf"][font.getBestCmap()[ord("a")]]
+    assert (a.xMin, a.yMin, a.xMax, a.yMax) == (100, 0, 500, 550)
 
 
 def test_symbols_win_only_in_the_private_use_area(project: Path) -> None:
