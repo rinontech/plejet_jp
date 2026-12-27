@@ -28,10 +28,8 @@ def build_file(
     version: str,
     materials: Mapping[str, Mapping[Weight, Path]],
     directory: Path,
-    *,
-    hinting: bool = False,
 ) -> Path:
-    data = render(make_recipe(family, weight, characters, version, materials, hinting=hinting))
+    data = render(make_recipe(family, weight, characters, version, materials))
     path = font_path(directory, family, weight)
     directory.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)

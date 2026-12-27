@@ -49,8 +49,6 @@ def make_recipe(
     characters: CharacterRules,
     version: str,
     materials: Mapping[str, Mapping[Weight, Path]],
-    *,
-    hinting: bool,
 ) -> Recipe:
     """materialsは、材料のidと太さごとのフォントファイル。"""
     if family.symbols:
@@ -79,6 +77,6 @@ def make_recipe(
                 (JETBRAINS_MONO_COPYRIGHT, IBM_PLEX_COPYRIGHT),
             ),
             LineAndWidthMetrics(cell),
-            *([AutoHinting()] if hinting else []),
+            AutoHinting(),
         ),
     )

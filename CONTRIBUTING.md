@@ -29,10 +29,10 @@ uv run plejet build --family PlejetJP
 uv run plejet inspect
 ```
 
-- `plejet build`は、フォントを`build/fonts/`に作ります。`--weight regular`か`--weight bold`で、太さを1つに絞れます。1ファイルに約10秒かかります
+- `plejet build`は、フォントを`build/fonts/`に作ります。`--weight regular`か`--weight bold`で、太さを1つに絞れます。1ファイルに約13秒かかります
 - `plejet inspect`は、`build/fonts/`のフォントを読み、公開の条件（字幅、行の高さ、収録文字、合字、名前、ライセンスの表記）を確かめます
 - 今ビルドできるのは、`PlejetJP`と`PlejetJP35`だけです。NF版とNL版は、これから作ります
-- `plejet build`に`--hinting`を付けると、ttfautohintでヒントを付けます。`uv run python scripts/hinting_trial.py`は、ヒントあり・なしの見比べ用フォント（公開しません）と見本のHTMLを、`build/hinting_trial/`に作ります
+- どのフォントにも、最後にttfautohintでヒントを付けます（Windowsの表示倍率100%で、小さい文字を読みやすくするため）
 - 同じ材料と同じ版からは、同じ内容のファイルができます（日時は固定しています）
 
 ## checkコマンド

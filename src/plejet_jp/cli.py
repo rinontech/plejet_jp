@@ -42,7 +42,7 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
             case "fetch":
                 _fetch(settings, root)
             case "build":
-                _build(settings, root, options.family, options.weight, options.hinting)
+                _build(settings, root, options.family, options.weight)
             case "inspect":
                 return 0 if _inspect(settings, root) else 1
     except ERRORS as error:
@@ -60,7 +60,6 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument(
         "--weight", choices=[weight.value for weight in Weight], help="省くとRegularとBold"
     )
-    build.add_argument("--hinting", action="store_true", help="ttfautohintでヒントを付ける")
     commands.add_parser("inspect", help="完成したフォントを検査する")
     return parser
 
@@ -75,9 +74,7 @@ def _fetch(settings: Settings, root: Path) -> Mapping[str, Mapping[Weight, Path]
     return files
 
 
-def _build(
-    settings: Settings, root: Path, family_name: str | None, weight: str | None, hinting: bool
-) -> None:
+def _build(settings: Settings, root: Path, family_name: str | None, weight: str | None) -> None:
     families = [f for f in settings.families if family_name in (None, f.name)]
     if not families:
         names = "、".join(family.name for family in settings.families)
@@ -93,7 +90,6 @@ def _build(
                 version,
                 materials,
                 root / FONT_DIRECTORY,
-                hinting=hinting,
             )
             print(f"{path.relative_to(root)}: {path.stat().st_size / 1_000_000:.1f}MB")
 

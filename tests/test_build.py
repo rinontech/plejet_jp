@@ -5,6 +5,7 @@ from fontTools.ttLib import TTFont
 from sample_project import make_project
 
 from plejet_jp.cli import main
+from plejet_jp.hinting import AutoHinting
 
 
 @pytest.fixture
@@ -47,16 +48,19 @@ def test_builds_are_reproducible(project: Path) -> None:
     assert built(project, "PlejetJP-Regular.ttf").read_bytes() == first
 
 
-def test_hinting_is_optional_and_changes_only_the_instructions(project: Path) -> None:
+def test_fonts_are_hinted_and_only_the_instructions_change(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     arguments = ["build", "--family", "PlejetJP", "--weight", "regular"]
     main(arguments, root=project)
-    plain = TTFont(built(project, "PlejetJP-Regular.ttf"))
-    plain.ensureDecompiled()
-    main([*arguments, "--hinting"], root=project)
     hinted = TTFont(built(project, "PlejetJP-Regular.ttf"))
+    hinted.ensureDecompiled()
+    monkeypatch.setattr(AutoHinting, "apply", lambda _, font: font)
+    main(arguments, root=project)
+    plain = TTFont(built(project, "PlejetJP-Regular.ttf"))
 
-    assert "fpgm" not in plain
     assert "fpgm" in hinted
+    assert "fpgm" not in plain
     assert hinted.getGlyphOrder() == plain.getGlyphOrder()
     assert hinted["hmtx"].metrics == plain["hmtx"].metrics
     assert hinted["name"].getDebugName(5) == "Version 0.1.0"

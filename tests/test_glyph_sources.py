@@ -87,6 +87,8 @@ def test_latin_width_must_match_the_cell() -> None:
         (0x0305, 0, (-520, 880, -20, 950)),
         (0x20DD, 0, (-1000, -80, -80, 840)),
         (0x3099, 0, (-345, 590, -85, 836)),
+        # 2字をつなぐ弧は、2字の境目（x = 0）を中心に置く
+        (0x0361, 0, (-290, 728, 290, 880)),
     ],
 )
 def test_japanese_placement(codepoint: int, advance: int, expected: tuple[int, ...]) -> None:

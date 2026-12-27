@@ -21,6 +21,8 @@ SIDE_MARGIN = 30
 VOICED_MARKS = frozenset({0x3099, 0x309A})
 # 囲みの円と四角。全角の字を囲む
 ENCLOSING_MARKS = frozenset({0x20DD, 0x20DE})
+# 2字をつなぐ弧。直前の字と次の字の境目を中心に置く
+JOINING_MARKS = frozenset({0x0361})
 
 
 class JapaneseSource:
@@ -50,11 +52,13 @@ class JapaneseSource:
                 return PlacedGlyph(self._over_previous(codepoint, outline, advance), 0)
 
     def _over_previous(self, codepoint: int, outline: Glyph, advance: int) -> Glyph:
-        """結合文字を、直前の字のセル（x = 0より左）に重ねる。"""
+        """結合文字を、直前の字のセル（x = 0より左）に重ねる。2字をつなぐ字は、次の字にもかける。"""
         if codepoint in VOICED_MARKS:
             # セルの左にあった余白を、右の余白にする
             right_edge = -(self._cell.full - advance) / 2 - outline.xMin
             return transformed(outline, dx=right_edge - outline.xMax)
+        if codepoint in JOINING_MARKS:
+            return transformed(outline, dx=-advance / 2)
         previous = self._cell.full if codepoint in ENCLOSING_MARKS else self._cell.half
         return transformed(outline, dx=-(previous + advance) / 2)
 
