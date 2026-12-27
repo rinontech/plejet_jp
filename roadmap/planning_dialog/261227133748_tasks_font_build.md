@@ -24,7 +24,7 @@ Phaseの推奨: Sonnet・high以上
 
 ## Phase 2: 最初の1ファミリー（PlejetJP）
 Phaseの推奨: Opus・high以上
-引き継ぎ: T2-1〜T2-10は実装済み。次はW2-1。`build/fonts/`にヒントなしのRegularとBold、`build/hinting_trial/`に見比べ用の4ファイルと見本のHTMLがある。
+引き継ぎ: T2-1〜T2-10は実装済み。W2-1〜W2-3は通過。次はW2-4。`build/fonts/`にヒントなしのRegularとBold、`build/hinting_trial/`に見比べ用の4ファイルと見本のHTMLがある。
 W2-4で見る点: U+0361（2字にまたがる結合文字）は、計画どおり直前の半角1字の中央に重ねている。NF版とNL版は`recipe.py`で止めている（T3-2、T3-3で外す）。
 - [x] T2-1 【エージェント】字幅の判定（`widths.py`）を作る
   - 依存: T1-4

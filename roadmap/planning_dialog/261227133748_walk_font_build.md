@@ -15,15 +15,18 @@
   - 実施: Sonnet・medium
 
 ## Phase 2: 最初の1ファミリー（PlejetJP）
-- [ ] W2-1 【エージェント】checkコマンドが通る
+- [x] W2-1 【エージェント】checkコマンドが通る
   - 推奨: Sonnet・low以上
   - 依存: T2-10
-- [ ] W2-2 【エージェント】`PlejetJP`のRegularとBoldをビルドし、`plejet inspect`が通る
+  - 実施: Sonnet・?
+- [x] W2-2 【エージェント】`PlejetJP`のRegularとBoldをビルドし、`plejet inspect`が通る
   - 推奨: Sonnet・low以上
   - 依存: T2-9
-- [ ] W2-3 【エージェント】同じファイルを2回ビルドして、SHA-256が一致する（ヒントあり・なしの両方）
+  - 実施: Sonnet・?
+- [x] W2-3 【エージェント】同じファイルを2回ビルドして、SHA-256が一致する（ヒントあり・なしの両方）
   - 推奨: Sonnet・low以上
   - 依存: T2-10
+  - 実施: Sonnet・?
 - [ ] W2-4 【エージェント】画像に描いて、字形の配置を確かめる（全角の中央寄せ、`｛｝`、結合文字の重なり、罫線とブロック要素の上下のつながり、全角スペースの印）
   - 依存: W2-2
 - [ ] W2-5 【ユーザー】WindowsのVS CodeとWindows Terminalのフォント一覧に出て、日本語混じりのコードと罫線の表が崩れずに見える
