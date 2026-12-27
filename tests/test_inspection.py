@@ -3,12 +3,12 @@ from pathlib import Path
 
 import pytest
 from fontTools.ttLib import TTFont
-from sample_fonts import Box, make_font
+from sample_fonts import Box, make_font, rectangles
 from sample_project import REPOSITORY, make_project
 
 from plejet_jp.cli import main
 from plejet_jp.glyph_sources.base import CellMetrics
-from plejet_jp.inspection.runner import inspect_file
+from plejet_jp.inspection.runner import inspect_file, inspect_set
 from plejet_jp.inspection.widths import (
     COMBINING_AFTER_FULL,
     COMBINING_AFTER_HALF,
@@ -16,35 +16,52 @@ from plejet_jp.inspection.widths import (
     HALF_CHARACTERS,
 )
 from plejet_jp.metrics import LineAndWidthMetrics
-from plejet_jp.naming import IBM_PLEX_COPYRIGHT, JETBRAINS_MONO_COPYRIGHT, Naming
-from plejet_jp.settings import Weight, load_settings
+from plejet_jp.naming import (
+    IBM_PLEX_COPYRIGHT,
+    JETBRAINS_MONO_COPYRIGHT,
+    NERD_FONTS_COPYRIGHT,
+    Naming,
+)
+from plejet_jp.settings import Ligatures, Weight, load_settings
 
-FAMILIES = load_settings(REPOSITORY / "config").families
-FEATURES = """
+FAMILIES = {family.name: family for family in load_settings(REPOSITORY / "config").families}
+LIGATURES = """
 feature dlig {
   sub uni0021 uni003D uni003D by not_equal.liga;
   sub uni003D uni003E by arrow.liga;
   sub uni002D uni003E by arrow.liga;
 } dlig;
+"""
+ZERO = """
 feature zero { sub uni0030 by zero.zero; } zero;
 """
 
 
-def complete_font() -> TTFont:
+def complete_font(family_name: str = "PlejetJP") -> TTFont:
     """公開の条件をすべて満たす、最小限のフォント。"""
-    half: tuple[int, Box] = (540, (10, 0, 530, 700))
+    family = FAMILIES[family_name]
+    ligatures = family.ligatures is Ligatures.DISCRETIONARY
+    half: tuple[int, Box] = (family.half, (10, 0, 530, 700))
     widths: dict[str, tuple[int, Box | None]] = {}
     widths |= dict.fromkeys(HALF_CHARACTERS + "!=>-", half)
-    widths |= dict.fromkeys(FULL_CHARACTERS + "か", (1080, (40, 0, 1040, 800)))
+    widths |= dict.fromkeys(FULL_CHARACTERS + "か", (family.full, (40, 0, 940, 800)))
     widths |= dict.fromkeys(COMBINING_AFTER_HALF + COMBINING_AFTER_FULL, (0, (-300, 600, 0, 700)))
-    widths["█"] = (540, (0, -300, 540, 1020))
+    widths["█"] = (family.half, (0, -300, family.half, 1020))
+    if family.symbols:
+        widths["\ue000"] = half
     glyphs = {f"uni{ord(character):04X}": glyph for character, glyph in widths.items()}
     glyphs |= {name: half for name in (".notdef", "zero.zero", "not_equal.liga", "arrow.liga")}
-    font = make_font(glyphs, {ord(c): f"uni{ord(c):04X}" for c in widths}, FEATURES)
+    font = make_font(
+        glyphs,
+        {ord(c): f"uni{ord(c):04X}" for c in widths},
+        (LIGATURES if ligatures else "") + ZERO,
+    )
 
-    copyrights = (JETBRAINS_MONO_COPYRIGHT, IBM_PLEX_COPYRIGHT)
-    Naming("PlejetJP", "PlejetJP", Weight.REGULAR, "0.1.0", copyrights).apply(font)
-    return LineAndWidthMetrics(CellMetrics(540, 1080, 1020, -300)).apply(font)
+    copyrights = [JETBRAINS_MONO_COPYRIGHT, IBM_PLEX_COPYRIGHT]
+    if family.symbols:
+        copyrights.append(NERD_FONTS_COPYRIGHT)
+    Naming(family.name, family.file_stem, Weight.REGULAR, "0.1.0", copyrights).apply(font)
+    return LineAndWidthMetrics(CellMetrics(family.half, family.full, 1020, -300)).apply(font)
 
 
 def problems_of(font: TTFont, directory: Path, name: str = "PlejetJP-Regular.ttf") -> list[str]:
@@ -52,9 +69,22 @@ def problems_of(font: TTFont, directory: Path, name: str = "PlejetJP-Regular.ttf
     make_font(
         {"a": (600, (0, 0, 9, 9)), "b": (1000, (0, 0, 9, 9))}, {ord("a"): "a", ord("あ"): "b"}
     ).save(material)
+    # 「a」は欧文の材料にもある文字で、記号のフォントでは形が違う
+    symbols = directory / "symbols.ttf"
+    symbol_font = make_font(
+        {"a": (2000, (0, 0, 9, 9)), "s": (2000, (0, 0, 9, 9))}, {ord("a"): "a", 0xE000: "s"}
+    )
+    symbol_font["glyf"]["a"] = rectangles((0, 0, 4, 4), (5, 5, 9, 9))
+    symbol_font.save(symbols)
     path = directory / name
     font.save(path)
-    return inspect_file(path, FAMILIES, "0.1.0", {weight: [material] for weight in Weight})
+    return inspect_file(
+        path,
+        tuple(FAMILIES.values()),
+        "0.1.0",
+        {weight: [material] for weight in Weight},
+        {weight: symbols for weight in Weight},
+    )
 
 
 def test_a_complete_font_passes(tmp_path: Path) -> None:
@@ -143,6 +173,93 @@ def test_damage_is_found(damage: Callable[[TTFont], None], message: str, tmp_pat
     damage(font)
 
     assert any(message in problem for problem in problems_of(font, tmp_path))
+
+
+@pytest.mark.parametrize("family_name", FAMILIES)
+def test_every_family_has_a_complete_form(family_name: str, tmp_path: Path) -> None:
+    name = f"{FAMILIES[family_name].file_stem}-Regular.ttf"
+
+    assert problems_of(complete_font(family_name), tmp_path, name) == []
+
+
+def symbol_character(font: TTFont) -> None:
+    for table in font["cmap"].tables:
+        table.cmap[0xE000] = "uni0061"
+
+
+def symbol_shape(font: TTFont) -> None:
+    font["glyf"]["uni0061"] = rectangles((10, 0, 240, 300), (290, 400, 530, 700))
+
+
+def no_symbol(font: TTFont) -> None:
+    for table in font["cmap"].tables:
+        table.cmap.pop(0xE000, None)
+
+
+def half_width_of_the_other_ratio(font: TTFont) -> None:
+    font["hmtx"]["uni0061"] = (540, 10)
+
+
+@pytest.mark.parametrize(
+    ("family_name", "damage", "message"),
+    [
+        ("PlejetJP", symbol_character, "記号が混ざっています: U+E000"),
+        ("PlejetJP", symbol_shape, "記号の字形に置き換わっています: U+0061"),
+        ("PlejetJP NF", no_symbol, "symbols.ttfの文字が欠けています: U+E000"),
+        ("PlejetJP NF", missing_copyright, "Ryan L McIntyreがありません"),
+        ("PlejetJP35", half_width_of_the_other_ratio, "3種類ではありません"),
+    ],
+)
+def test_family_specific_damage_is_found(
+    family_name: str, damage: Callable[[TTFont], None], message: str, tmp_path: Path
+) -> None:
+    font = complete_font(family_name)
+    damage(font)
+    name = f"{FAMILIES[family_name].file_stem}-Regular.ttf"
+
+    assert any(message in problem for problem in problems_of(font, tmp_path, name))
+
+
+def test_nl_must_not_have_ligatures(tmp_path: Path) -> None:
+    # 合字のある版を、NL版の名前で調べる
+    problems = problems_of(complete_font(), tmp_path, "PlejetJPNL-Regular.ttf")
+
+    assert "=>が、dligで合字になります" in problems
+
+
+def saved(font: TTFont, path: Path) -> Path:
+    font.save(path)
+    return path
+
+
+def test_a_set_of_distinct_families_passes(tmp_path: Path) -> None:
+    paths = [
+        saved(complete_font(name), tmp_path / f"{FAMILIES[name].file_stem}-Regular.ttf")
+        for name in FAMILIES
+    ]
+
+    assert inspect_set(paths) == []
+
+
+def test_families_must_not_share_a_name(tmp_path: Path) -> None:
+    paths = [
+        saved(complete_font(), tmp_path / "PlejetJP-Regular.ttf"),
+        saved(complete_font(), tmp_path / "PlejetJPNL-Regular.ttf"),
+    ]
+
+    problems = inspect_set(paths)
+
+    assert any("同じ名前'PlejetJP'" in problem for problem in problems)
+    assert any("PostScript名" in problem for problem in problems)
+
+
+def test_regular_and_bold_must_share_a_name(tmp_path: Path) -> None:
+    paths = [
+        saved(complete_font(), tmp_path / "PlejetJP-Regular.ttf"),
+        saved(complete_font("PlejetJP NL"), tmp_path / "PlejetJP-Bold.ttf"),
+    ]
+
+    assert any("ファミリー名が違います" in problem for problem in inspect_set(paths))
 
 
 def test_unknown_files_are_reported(tmp_path: Path) -> None:

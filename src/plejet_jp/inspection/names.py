@@ -1,6 +1,8 @@
 """名前、著作権表示、太さ、等幅の印の検査。"""
 
-from collections.abc import Iterator
+from collections import defaultdict
+from collections.abc import Iterator, Mapping
+from typing import Any
 
 from plejet_jp.inspection.subject import Subject
 from plejet_jp.settings import Weight
@@ -10,6 +12,7 @@ LICENSE_ID = 13
 # 予約フォント名。著作権表示のほかには使えない
 RESERVED_NAME = "plex"
 COPYRIGHT_HOLDERS = ("RinonTECH", "The JetBrains Mono Project Authors", "IBM Corp.")
+SYMBOLS_COPYRIGHT_HOLDER = "Ryan L McIntyre"
 LICENSE_NAME = "SIL Open Font License, Version 1.1"
 
 # 太さごとの、スタイル名、usWeightClass、fsSelection（BOLDとREGULAR）、macStyle
@@ -45,11 +48,37 @@ def check_names(subject: Subject) -> Iterator[str]:
 def check_license(subject: Subject) -> Iterator[str]:
     names = subject.font["name"]
     copyright_text = names.getDebugName(COPYRIGHT_ID) or ""
-    for holder in COPYRIGHT_HOLDERS:
+    symbols = (SYMBOLS_COPYRIGHT_HOLDER,) if subject.family.symbols else ()
+    for holder in (*COPYRIGHT_HOLDERS, *symbols):
         if holder not in copyright_text:
             yield f"著作権表示に{holder}がありません"
     if LICENSE_NAME not in (names.getDebugName(LICENSE_ID) or ""):
         yield "ライセンスの表記がありません"
+
+
+def check_family_names(fonts: Mapping[str, Any]) -> Iterator[str]:
+    """ファミリーの名前が重ならず、RegularとBoldが同じ名前の組になること。
+
+    fontsは、ファイル名と、そのフォントのname表。
+    """
+    names_of_stem: defaultdict[str, set[str]] = defaultdict(set)
+    stems_of_name: defaultdict[str, set[str]] = defaultdict(set)
+    files_of_postscript: defaultdict[str, list[str]] = defaultdict(list)
+    for filename, names in fonts.items():
+        stem = filename.rsplit("-", 1)[0]
+        family = str(names.getDebugName(1))
+        names_of_stem[stem].add(family)
+        stems_of_name[family].add(stem)
+        files_of_postscript[str(names.getDebugName(6))].append(filename)
+    for stem, found in names_of_stem.items():
+        if len(found) > 1:
+            yield f"{stem}のRegularとBoldで、ファミリー名が違います: {sorted(found)}"
+    for family, stems in stems_of_name.items():
+        if len(stems) > 1:
+            yield f"違うファミリーが、同じ名前{family!r}です: {sorted(stems)}"
+    for postscript_name, files in files_of_postscript.items():
+        if len(files) > 1:
+            yield f"PostScript名{postscript_name!r}が重なっています: {sorted(files)}"
 
 
 def check_style(subject: Subject) -> Iterator[str]:

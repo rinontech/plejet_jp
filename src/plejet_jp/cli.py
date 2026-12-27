@@ -10,7 +10,7 @@ from plejet_jp.composer import CompositionError
 from plejet_jp.features import FeatureError
 from plejet_jp.glyph_sources.base import GlyphSourceError
 from plejet_jp.hinting import HintingError
-from plejet_jp.inspection.runner import inspect_file
+from plejet_jp.inspection.runner import inspect_file, inspect_set
 from plejet_jp.materials import MaterialError, fetch
 from plejet_jp.settings import Settings, SettingsError, Weight, load_settings, load_version
 
@@ -21,6 +21,7 @@ FONT_DIRECTORY = Path("build", "fonts")
 
 # 収録文字が1つも欠けてはならない材料
 COMPLETE_MATERIALS = ("jetbrains_mono", "plex_sans_jp")
+SYMBOL_MATERIAL = "nerd_fonts_symbols"
 
 ERRORS = (
     SettingsError,
@@ -101,11 +102,17 @@ def _inspect(settings: Settings, root: Path) -> bool:
     version = load_version(root / PROJECT_FILE)
     files = _fetch(settings, root)
     materials = {weight: [files[name][weight] for name in COMPLETE_MATERIALS] for weight in Weight}
+    symbols = files[SYMBOL_MATERIAL]
     passed = True
     for path in paths:
-        problems = inspect_file(path, settings.families, version, materials)
+        problems = inspect_file(path, settings.families, version, materials, symbols)
         print(f"{path.name}: {'問題があります' if problems else '合格'}")
         for problem in problems:
             print(f"  - {problem}")
         passed = passed and not problems
-    return passed
+    problems = inspect_set(paths)
+    if problems:
+        print("全体: 問題があります")
+        for problem in problems:
+            print(f"  - {problem}")
+    return passed and not problems

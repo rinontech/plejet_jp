@@ -27,14 +27,22 @@ class Subject:
     version: str
     materials: Sequence[Path]
     """収録文字がすべて入っているはずの、材料のフォント。"""
+    symbols: Path
+    """記号のフォント。NF版は全文字が入り、NFなし版には混ざらないはず。"""
     _shaper: hb.Font
 
     @classmethod
     def load(
-        cls, path: Path, family: Family, weight: Weight, version: str, materials: Sequence[Path]
+        cls,
+        path: Path,
+        family: Family,
+        weight: Weight,
+        version: str,
+        materials: Sequence[Path],
+        symbols: Path,
     ) -> "Subject":
         shaper = hb.Font(hb.Face(path.read_bytes()))
-        return cls(path, TTFont(path), family, weight, version, materials, shaper)
+        return cls(path, TTFont(path), family, weight, version, materials, symbols, shaper)
 
     @property
     def characters(self) -> Mapping[int, str]:
