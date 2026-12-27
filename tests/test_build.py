@@ -102,6 +102,39 @@ def test_fonts_are_hinted_and_only_the_instructions_change(
     assert hinted["head"].modified == plain["head"].modified
 
 
+def test_parallel_build_makes_the_same_files(
+    project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    names = ["PlejetJP-Regular.ttf", "PlejetJP-Bold.ttf"]
+    arguments = ["build", "--family", "PlejetJP"]
+    assert main([*arguments, "--jobs", "1"], root=project) == 0
+    serial = [built(project, name).read_bytes() for name in names]
+    assert main([*arguments, "--jobs", "2"], root=project) == 0
+
+    assert [built(project, name).read_bytes() for name in names] == serial
+    # 検査も並列で行い、ファイル名の順に表示する（小さな材料なので不合格）
+    capsys.readouterr()
+    assert main(["inspect"], root=project) == 1
+    out = capsys.readouterr().out
+    assert out.index("PlejetJP-Bold.ttf:") < out.index("PlejetJP-Regular.ttf:")
+
+
+def test_errors_in_parallel_builds_are_reported(
+    project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    families = project / "config" / "families.toml"
+    text = families.read_text(encoding="utf-8").replace("half = 540", "half = 541", 1)
+    families.write_text(text, encoding="utf-8")
+
+    assert main(["build", "--family", "PlejetJP", "--jobs", "2"], root=project) == 1
+    assert "半角と一致しません" in capsys.readouterr().err
+
+
+def test_jobs_must_be_positive(project: Path) -> None:
+    with pytest.raises(SystemExit):
+        main(["build", "--jobs", "0"], root=project)
+
+
 def test_unknown_family_stops(project: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["build", "--family", "PlejetJP XX"], root=project) == 1
     assert "はありません" in capsys.readouterr().err

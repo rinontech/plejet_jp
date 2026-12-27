@@ -29,7 +29,8 @@ uv run plejet build --family PlejetJP
 uv run plejet inspect
 ```
 
-- `plejet build`は、フォントを`build/fonts/`に作ります。`--weight regular`か`--weight bold`で、太さを1つに絞れます。1ファイルに約13秒かかります
+- `plejet build`は、フォントを`build/fonts/`に作ります。`--weight regular`か`--weight bold`で、太さを1つに絞れます。1ファイルに約13〜20秒かかります。複数のファイルは並列に作り、同時に作る数は`--jobs`で指定できます（既定は論理CPUの半分。1件のメモリは約0.5GB）
+- `plejet`を同時に2つ起動しないでください。どちらも材料を`.cache/`に取り出し直すため、読み込みに失敗することがあります
 - `plejet inspect`は、`build/fonts/`のフォントを読み、公開の条件（字幅、行の高さ、収録文字、記号の収録と混入、合字、名前の重複、ライセンスの表記）を確かめます
 - どのフォントにも、最後にttfautohintでヒントを付けます（Windowsの表示倍率100%で、小さい文字を読みやすくするため）
 - 同じ材料と同じ版からは、同じ内容のファイルができます（日時は固定しています）

@@ -12,6 +12,7 @@ from plejet_jp.glyph_sources.base import GlyphSourceError
 from plejet_jp.hinting import HintingError
 from plejet_jp.inspection.runner import inspect_file, inspect_set
 from plejet_jp.materials import MaterialError, fetch
+from plejet_jp.parallel import default_jobs, in_parallel
 from plejet_jp.settings import Settings, SettingsError, Weight, load_settings, load_version
 
 # このツールはリポジトリの中で使う。設定とキャッシュはリポジトリの直下を基準にする
@@ -41,7 +42,7 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
             case "fetch":
                 _fetch(settings, root)
             case "build":
-                _build(settings, root, options.family, options.weight)
+                _build(settings, root, options.family, options.weight, options.jobs)
             case "inspect":
                 return 0 if _inspect(settings, root) else 1
     except ERRORS as error:
@@ -59,8 +60,21 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument(
         "--weight", choices=[weight.value for weight in Weight], help="省くとRegularとBold"
     )
+    build.add_argument(
+        "--jobs",
+        type=_positive,
+        default=default_jobs(),
+        help="同時に作るファイルの数（既定: 論理CPUの半分）",
+    )
     commands.add_parser("inspect", help="完成したフォントを検査する")
     return parser
+
+
+def _positive(text: str) -> int:
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError("1以上の数を指定します")
+    return number
 
 
 def _fetch(settings: Settings, root: Path) -> Mapping[str, Mapping[Weight, Path]]:
@@ -73,24 +87,24 @@ def _fetch(settings: Settings, root: Path) -> Mapping[str, Mapping[Weight, Path]
     return files
 
 
-def _build(settings: Settings, root: Path, family_name: str | None, weight: str | None) -> None:
+def _build(
+    settings: Settings, root: Path, family_name: str | None, weight: str | None, jobs: int
+) -> None:
     families = [f for f in settings.families if family_name in (None, f.name)]
     if not families:
         names = "、".join(family.name for family in settings.families)
         raise SettingsError(f"ファミリー {family_name!r} はありません（{names}）")
     version = load_version(root / PROJECT_FILE)
+    # 材料の取り出しは上書きになるので、ここで1回だけ行い、並列の処理は読むだけにする
     materials = _fetch(settings, root)
-    for family in families:
-        for item in Weight if weight is None else (Weight(weight),):
-            path = build_file(
-                family,
-                item,
-                settings.characters,
-                version,
-                materials,
-                root / FONT_DIRECTORY,
-            )
-            print(f"{path.relative_to(root)}: {path.stat().st_size / 1_000_000:.1f}MB")
+    weights = tuple(Weight) if weight is None else (Weight(weight),)
+    targets = [
+        (family, item, settings.characters, version, materials, root / FONT_DIRECTORY)
+        for family in families
+        for item in weights
+    ]
+    for path in in_parallel(build_file, targets, jobs):
+        print(f"{path.relative_to(root)}: {path.stat().st_size / 1_000_000:.1f}MB", flush=True)
 
 
 def _inspect(settings: Settings, root: Path) -> bool:
@@ -104,8 +118,9 @@ def _inspect(settings: Settings, root: Path) -> bool:
     materials = {weight: [files[name][weight] for name in COMPLETE_MATERIALS] for weight in Weight}
     symbols = files[SYMBOL_MATERIAL]
     passed = True
-    for path in paths:
-        problems = inspect_file(path, settings.families, version, materials, symbols)
+    targets = [(path, settings.families, version, materials, symbols) for path in paths]
+    results = in_parallel(inspect_file, targets, default_jobs())
+    for path, problems in zip(paths, results, strict=True):
         print(f"{path.name}: {'問題があります' if problems else '合格'}")
         for problem in problems:
             print(f"  - {problem}")
