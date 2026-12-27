@@ -1,2 +1,10 @@
 # ロードマップの旧版（ローカルのみで保管）
 roadmap/archived/
+
+# 取得した材料と、ビルドしたフォント
+/.cache/
+/build/
+
+# Pythonの実行で生まれるもの
+/.venv/
+__pycache__/

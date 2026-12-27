@@ -2,19 +2,25 @@
 
 ## Phase 1: 開発環境と材料の取得
 Phaseの推奨: Sonnet・high以上
+引き継ぎ: T1の実装は完了。次はW1-1。材料は`.cache/`に取得済みで、初回の取得から確かめるときは`.cache/`を削除する（Plexは約317MB）。
 - [x] T1-1 【ユーザー】uvを導入する（`winget install astral-sh.uv`。導入後にVSCodeを再起動する）
-- [ ] T1-2 【エージェント】プロジェクトの雛形を作る（`pyproject.toml`、`uv.lock`、`.python-version`、`src/plejet_jp/`、`.gitignore`への`.cache/`と`build/`の追加、`LICENSE`）
+- [x] T1-2 【エージェント】プロジェクトの雛形を作る（`pyproject.toml`、`uv.lock`、`.python-version`、`src/plejet_jp/`、`.gitignore`への`.cache/`と`build/`の追加、`LICENSE`）
   - 依存: T1-1
-- [ ] T1-3 【エージェント】checkコマンド（`scripts/check.py`）を作る。Ruff、mypy、pytestを並列に実行し、失敗した部分だけを表示する
+  - 実施: Sonnet・high
+- [x] T1-3 【エージェント】checkコマンド（`scripts/check.py`）を作る。Ruff、mypy、pytestを並列に実行し、失敗した部分だけを表示する
   - 依存: T1-2
-- [ ] T1-4 【エージェント】設定の型と読み込み（`settings.py`）と、`materials.toml`・`families.toml`・`characters.toml`を作る
+  - 実施: Sonnet・high
+- [x] T1-4 【エージェント】設定の型と読み込み（`settings.py`）と、`materials.toml`・`families.toml`・`characters.toml`を作る
   - 依存: T1-3
   - `families.toml`には8ファミリーすべてを書く
-- [ ] T1-5 【エージェント】材料の取得（`materials.py`）と`plejet fetch`を作る。SHA-256が一致しなければ止める
+  - 実施: Sonnet・high
+- [x] T1-5 【エージェント】材料の取得（`materials.py`）と`plejet fetch`を作る。SHA-256が一致しなければ止める
   - 依存: T1-4
-- [ ] T1-6 【エージェント】`CONTRIBUTING.md`の骨格を作る（受け付け方針、開発環境、セットアップ、checkコマンド、構成）
+  - 実施: Sonnet・high
+- [x] T1-6 【エージェント】`CONTRIBUTING.md`の骨格を作る（受け付け方針、開発環境、セットアップ、checkコマンド、構成）
   - 推奨: Sonnet・medium以上
   - 依存: T1-5
+  - 実施: Sonnet・high
 
 ## Phase 2: 最初の1ファミリー（PlejetJP）
 Phaseの推奨: Opus・high以上

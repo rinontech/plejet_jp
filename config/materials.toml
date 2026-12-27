@@ -1,0 +1,33 @@
+# 材料の版、URL、SHA-256、取り出すファイル。
+# 値の正本はスペックシートの「材料」の表。版を変えるときは仕様変更として扱う。
+
+[[material]]
+id = "jetbrains_mono"
+version = "2.304"
+url = "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip"
+sha256 = "6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf"
+
+[material.files]
+regular = "fonts/ttf/JetBrainsMono-Regular.ttf"
+bold = "fonts/ttf/JetBrainsMono-Bold.ttf"
+
+[[material]]
+id = "plex_sans_jp"
+version = "3.0.0"
+url = "https://github.com/IBM/plex/releases/download/%40ibm%2Fplex-sans-jp%403.0.0/ibm-plex-sans-jp.zip"
+sha256 = "4c14c41552934b0bc92fc216a76b36bdc78f745dfbeed1115f9b8bc405ee314f"
+
+[material.files]
+regular = "ibm-plex-sans-jp/fonts/complete/ttf/unhinted/IBMPlexSansJP-Regular.ttf"
+bold = "ibm-plex-sans-jp/fonts/complete/ttf/unhinted/IBMPlexSansJP-Bold.ttf"
+
+[[material]]
+id = "nerd_fonts_symbols"
+version = "3.5.1"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/NerdFontsSymbolsOnly.zip"
+sha256 = "fdca3682534f6f65e1ccb2345b0362ccf67d9b8eca7c8025330946e93e2473bc"
+
+# 記号のフォントはRegularしかないため、Boldにも同じファイルを使う
+[material.files]
+regular = "SymbolsNerdFontMono-Regular.ttf"
+bold = "SymbolsNerdFontMono-Regular.ttf"

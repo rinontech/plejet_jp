@@ -1,0 +1,50 @@
+[project]
+name = "plejet_jp"
+version = "0.1.0"
+description = "JetBrains MonoとIBM Plex Sans JPを合成した日本語プログラミングフォント PlejetJP のビルドツール"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "RinonTECH" }]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fonttools==4.69.1",
+    "ttfautohint-py==0.6.1",
+    "uharfbuzz>=0.57,<0.58",
+]
+
+[project.scripts]
+plejet = "plejet_jp.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy~=2.5",
+    "pytest~=9.2",
+    "ruff~=0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.14,<0.15"
+
+[tool.ruff]
+line-length = 100
+# ロードマップと説明文書の中のコード例は、検査の対象にしない
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+# 日本語のコメントと文言で全角の記号を使う
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+files = ["src", "scripts", "tests"]
+mypy_path = "scripts"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = "--strict-markers"

@@ -1,0 +1,84 @@
+# 8ファミリーの定義。太さ（RegularとBold）は、どのファミリーにも共通。
+# half・full: 半角と全角の字幅（1em = 1000）。latin_scale: 欧文の倍率。
+# symbols: Nerd Fontsの記号の有無。ligatures: "discretionary"（dligで有効）か "none"。
+# package: このファミリーを入れるzipの名前（版の部分を除く）。
+
+[[family]]
+name = "PlejetJP"
+file_stem = "PlejetJP"
+half = 540
+full = 1080
+latin_scale = 0.9
+symbols = false
+ligatures = "discretionary"
+package = "PlejetJP"
+
+[[family]]
+name = "PlejetJP NF"
+file_stem = "PlejetJPNF"
+half = 540
+full = 1080
+latin_scale = 0.9
+symbols = true
+ligatures = "discretionary"
+package = "PlejetJP_NF"
+
+[[family]]
+name = "PlejetJP NL"
+file_stem = "PlejetJPNL"
+half = 540
+full = 1080
+latin_scale = 0.9
+symbols = false
+ligatures = "none"
+package = "PlejetJP_NL"
+
+[[family]]
+name = "PlejetJP NL NF"
+file_stem = "PlejetJPNLNF"
+half = 540
+full = 1080
+latin_scale = 0.9
+symbols = true
+ligatures = "none"
+package = "PlejetJP_NL_NF"
+
+[[family]]
+name = "PlejetJP35"
+file_stem = "PlejetJP35"
+half = 600
+full = 1000
+latin_scale = 1.0
+symbols = false
+ligatures = "discretionary"
+package = "PlejetJP"
+
+[[family]]
+name = "PlejetJP35 NF"
+file_stem = "PlejetJP35NF"
+half = 600
+full = 1000
+latin_scale = 1.0
+symbols = true
+ligatures = "discretionary"
+package = "PlejetJP_NF"
+
+[[family]]
+name = "PlejetJP35 NL"
+file_stem = "PlejetJP35NL"
+half = 600
+full = 1000
+latin_scale = 1.0
+symbols = false
+ligatures = "none"
+package = "PlejetJP_NL"
+
+[[family]]
+name = "PlejetJP35 NL NF"
+file_stem = "PlejetJP35NLNF"
+half = 600
+full = 1000
+latin_scale = 1.0
+symbols = true
+ligatures = "none"
+package = "PlejetJP_NL_NF"
