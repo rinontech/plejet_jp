@@ -57,9 +57,9 @@ def flattened(font: TTFont, glyph_name: str) -> Glyph:
     return simple_glyph(*table[glyph_name].getCoordinates(table))
 
 
-def transformed(outline: Glyph, *, scale: float = 1.0, dx: float = 0.0) -> Glyph:
-    """原点を中心に拡大縮小してから、横に動かす。"""
+def transformed(outline: Glyph, *, scale: float = 1.0, dx: float = 0.0, dy: float = 0.0) -> Glyph:
+    """原点を中心に拡大縮小してから動かす。"""
     if outline.numberOfContours == 0:
         return outline
-    coordinates = [(x * scale + dx, y * scale) for x, y in outline.coordinates]
+    coordinates = [(x * scale + dx, y * scale + dy) for x, y in outline.coordinates]
     return simple_glyph(coordinates, outline.endPtsOfContours, outline.flags)

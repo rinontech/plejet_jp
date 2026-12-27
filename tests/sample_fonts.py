@@ -59,8 +59,12 @@ def make_font(
     glyphs: Mapping[str, tuple[int, Box | None]],
     characters: Mapping[int, str],
     features: str = "",
+    *,
+    units_per_em: int = 1000,
+    ascent: int = 1020,
+    descent: int = -300,
 ) -> TTFont:
-    builder = FontBuilder(1000, isTTF=True)
+    builder = FontBuilder(units_per_em, isTTF=True)
     glyphs = {".notdef": (600, (50, 0, 550, 700)), **glyphs}
     builder.setupGlyphOrder(list(glyphs))
     builder.setupCharacterMap(dict(characters))
@@ -68,7 +72,7 @@ def make_font(
     builder.setupHorizontalMetrics(
         {name: (advance, box[0] if box else 0) for name, (advance, box) in glyphs.items()}
     )
-    builder.setupHorizontalHeader(ascent=1020, descent=-300)
+    builder.setupHorizontalHeader(ascent=ascent, descent=descent)
     builder.setupNameTable({"familyName": "Sample", "styleName": "Regular"})
     builder.setupOS2(
         version=4, sTypoAscender=1020, sTypoDescender=-300, sxHeight=550, sCapHeight=730
@@ -94,6 +98,7 @@ def make_latin_font() -> TTFont:
             "equal_greater.liga": (600, (-540, 100, 540, 600)),
             "arrowright": (600, (40, 200, 560, 500)),
             "block": (600, (0, -300, 600, 1020)),
+            "uniE0B0": (600, (-40, -300, 600, 1020)),
             "uniFF5B": (600, (200, -100, 400, 900)),
             "acutecomb": (0, (-400, 600, -200, 800)),
             "unused": (600, (1, 1, 2, 2)),
@@ -107,6 +112,7 @@ def make_latin_font() -> TTFont:
             ord(">"): "greater",
             ord("→"): "arrowright",
             ord("█"): "block",
+            0xE0B0: "uniE0B0",
             ord("｛"): "uniFF5B",
             0x0301: "acutecomb",
         },
@@ -164,4 +170,30 @@ def make_japanese_font() -> TTFont:
             0x20DD: "uni20DD",
             0x3099: "uni3099",
         },
+    )
+
+
+def make_symbol_font() -> TTFont:
+    """記号の材料の代わり。1em = 2000で、アイコンの枠は横0〜2000、縦-400〜1600。"""
+    boxes: dict[int, Box | None] = {
+        ord("→"): (200, 200, 1800, 1000),
+        0x2630: (200, 0, 1800, 1200),
+        0xE0A0: (600, -400, 1400, 1600),
+        0xE0B0: (-120, -410, 1300, 1610),
+        0xE0B1: (0, -400, 1400, 1600),
+        0xE0B2: (700, -410, 2120, 1610),
+        0xE0C1: (-10, -406, 2010, 1640),
+        0xE394: (1000, -400, 2000, 1600),
+        0xE74D: (-50, -100, 2050, 1300),
+        0xEC03: None,
+        0xEE04: (-100, -270, 2100, 1470),
+        0xEE07: (1000, 100, 2000, 1600),
+        0xF015: (0, -400, 2000, 1600),
+    }
+    return make_font(
+        {f"uni{codepoint:04X}": (2000, box) for codepoint, box in boxes.items()},
+        {codepoint: f"uni{codepoint:04X}" for codepoint in boxes},
+        units_per_em=2000,
+        ascent=1600,
+        descent=-400,
     )

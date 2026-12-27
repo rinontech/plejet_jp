@@ -39,6 +39,19 @@ def test_the_ratio_comes_only_from_the_settings(project: Path) -> None:
     assert advances == {0, 600, 1000}
 
 
+def test_symbols_win_only_in_the_private_use_area(project: Path) -> None:
+    assert main(["build", "--family", "PlejetJP NF", "--weight", "regular"], root=project) == 0
+
+    font = TTFont(built(project, "PlejetJPNF-Regular.ttf"))
+    characters = font.getBestCmap()
+    # 「→」と U+E0B0 は、欧文と記号の両方にある
+    assert characters[ord("→")] == "arrowright"
+    separator = font["glyf"][characters[0xE0B0]]
+    assert (separator.xMin, separator.xMax) == (-30, 540)
+    assert 0x2630 in characters
+    assert "Nerd Fonts" in font["name"].getDebugName(0)
+
+
 def test_builds_are_reproducible(project: Path) -> None:
     arguments = ["build", "--family", "PlejetJP", "--weight", "regular"]
     main(arguments, root=project)

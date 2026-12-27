@@ -13,6 +13,10 @@ JETBRAINS_MONO_COPYRIGHT = (
     "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)"
 )
 IBM_PLEX_COPYRIGHT = 'Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"'
+# 元の表記には名前がないので、何の著作権かが分かるように、名前とURLを添える
+NERD_FONTS_COPYRIGHT = (
+    "Copyright (c) 2014 Ryan L McIntyre (Nerd Fonts, https://github.com/ryanoasis/nerd-fonts)"
+)
 
 LICENSE = (
     "This Font Software is licensed under the SIL Open Font License, Version 1.1. "

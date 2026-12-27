@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from sample_fonts import make_japanese_font, make_latin_font
+from sample_fonts import make_japanese_font, make_latin_font, make_symbol_font
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 
@@ -19,7 +19,7 @@ def make_project(root: Path) -> Path:
     fonts = {
         "jetbrains_mono": make_latin_font(),
         "plex_sans_jp": make_japanese_font(),
-        "nerd_fonts_symbols": make_japanese_font(),
+        "nerd_fonts_symbols": make_symbol_font(),
     }
     tables = [_material(root / f"{name}.zip", name, font) for name, font in fonts.items()]
     (root / "config" / "materials.toml").write_text("\n".join(tables), encoding="utf-8")

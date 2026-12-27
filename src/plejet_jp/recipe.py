@@ -14,14 +14,21 @@ from plejet_jp.features import DiscretionaryLigatures
 from plejet_jp.glyph_sources.base import CellMetrics, GlyphSource
 from plejet_jp.glyph_sources.japanese import JapaneseSource
 from plejet_jp.glyph_sources.latin import LatinSource, make_latin_base
+from plejet_jp.glyph_sources.symbols import make_symbol_sources
 from plejet_jp.glyph_sources.visible_space import VisibleSpaceSource
 from plejet_jp.hinting import AutoHinting
 from plejet_jp.metrics import LineAndWidthMetrics
-from plejet_jp.naming import IBM_PLEX_COPYRIGHT, JETBRAINS_MONO_COPYRIGHT, Naming
+from plejet_jp.naming import (
+    IBM_PLEX_COPYRIGHT,
+    JETBRAINS_MONO_COPYRIGHT,
+    NERD_FONTS_COPYRIGHT,
+    Naming,
+)
 from plejet_jp.settings import CharacterRules, Family, Ligatures, Weight
 
 LATIN = "jetbrains_mono"
 JAPANESE = "plex_sans_jp"
+SYMBOLS = "nerd_fonts_symbols"
 
 # 行の高さ。全ファミリーで、JetBrains Monoの元の値にそろえる
 ASCENT = 1020
@@ -51,8 +58,6 @@ def make_recipe(
     materials: Mapping[str, Mapping[Weight, Path]],
 ) -> Recipe:
     """materialsは、材料のidと太さごとのフォントファイル。"""
-    if family.symbols:
-        raise RecipeError(f"{family.name}: Nerd Fontsの記号には、まだ対応していません")
     if family.ligatures is not Ligatures.DISCRETIONARY:
         raise RecipeError(f"{family.name}: 合字の除去には、まだ対応していません")
 
@@ -60,22 +65,21 @@ def make_recipe(
     base = make_latin_base(
         TTFont(materials[LATIN][weight]), family.latin_scale, characters.keep_height
     )
+    copyrights = [JETBRAINS_MONO_COPYRIGHT, IBM_PLEX_COPYRIGHT]
+    sources: list[GlyphSource] = [
+        LatinSource(base, cell, characters.latin_excluded),
+        JapaneseSource(TTFont(materials[JAPANESE][weight]), cell, characters.half_width),
+    ]
+    if family.symbols:
+        private_use, others = make_symbol_sources(TTFont(materials[SYMBOLS][weight]), cell)
+        sources = [private_use, *sources, others]
+        copyrights.append(NERD_FONTS_COPYRIGHT)
     return Recipe(
         base=base,
-        sources=(
-            VisibleSpaceSource(cell),
-            LatinSource(base, cell, characters.latin_excluded),
-            JapaneseSource(TTFont(materials[JAPANESE][weight]), cell, characters.half_width),
-        ),
+        sources=(VisibleSpaceSource(cell), *sources),
         steps=(
             DiscretionaryLigatures(),
-            Naming(
-                family.name,
-                family.file_stem,
-                weight,
-                version,
-                (JETBRAINS_MONO_COPYRIGHT, IBM_PLEX_COPYRIGHT),
-            ),
+            Naming(family.name, family.file_stem, weight, version, copyrights),
             LineAndWidthMetrics(cell),
             AutoHinting(),
         ),
