@@ -93,7 +93,7 @@ Phaseの推奨: Sonnet・high以上
 
 ## Phase 4: ライセンスと梱包
 Phaseの推奨: Sonnet・high以上
-引き継ぎ: T4-1〜T4-4と、W4-1〜W4-3は通過。次はW4-4（ユーザーがzipを確認）。通過したらPhase 5のT5-1。記号の出所は、Fira Codeを加えて15件（Devicons内のvorillazの分は別に数えない）。
+引き継ぎ: Phase 4は実装・検証とも完了（W4-1〜W4-4通過）。次はPhase 5のT5-1（`Sonnet・high以上`）。記号の出所は、Fira Codeを加えて15件（Devicons内のvorillazの分は別に数えない）。
 - [x] T4-1 【エージェント】材料3つと、記号の出所ごとのライセンス原文を、使った版の配布元から集める
   - 依存: T3-2
   - 実施: Sonnet・high
