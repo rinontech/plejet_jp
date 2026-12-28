@@ -1,6 +1,6 @@
 # PlejetJP 実装計画（imple）
 
-- 対象のプランアセット：[plejet_jp_SPEC_v3.md](../specs/plejet_jp_SPEC_v3.md)
+- 対象のプランアセット：[plejet_jp_SPEC_v4.md](../specs/plejet_jp_SPEC_v4.md)
 - 要件の正本はスペックシート。この文書は、それを「どう作るか」だけを定める
 
 ## 1. 方針
@@ -195,7 +195,7 @@ package = "PlejetJP_NF"
 | 合字の既定と`calt`の無効化、NL、`zero` | `inspection/shaping.py` | uharfbuzzで組んだ字形の名前 |
 | 名前、著作権表示、8ファミリーの重複、RegularとBoldの組 | `inspection/names.py` | name、OS/2、head |
 | zipのライセンス文 | `inspection/packages.py` | zipの中身の一覧 |
-| Linuxでの認識 | CI | `fc-scan`で字幅の種類を確かめる |
+| Linuxでの認識（1:2だけ） | `scripts/check_fontconfig.py`（CI） | `fc-scan`で字幅の種類を読む。1:2は等幅系（`spacing`が90以上）を必須とし、3:5は値を表示するだけ |
 
 - 単体テストは、テストの中で作る小さなフォントを使い、材料がなくても動くようにする
 
