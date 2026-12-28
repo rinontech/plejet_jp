@@ -61,10 +61,12 @@
   - 依存: T3-6
   - 実施: Sonnet・high
   - メモ: 分岐はrecipe.py（合成の組み立て）とinspection/（ファミリーごとの期待値）だけ
-- [ ] W3-6 【ユーザー】Windowsで8ファミリーを同時に入れ、VS Code、JetBrains系IDE、Windows Terminalで区別して選べる。日本語混じりのコード、罫線の表、Powerlineのプロンプトが崩れずに見える
+- [x] W3-6 【ユーザー】Windowsで8ファミリーを同時に入れ、VS Code、JetBrains系IDE、Windows Terminalで区別して選べる。日本語混じりのコード、罫線の表、Powerlineのプロンプトが崩れずに見える
   - 依存: W3-4
-- [ ] W3-7 【ユーザー】VS Codeで`dlig`を指定すると合字が出る。JetBrains系IDEの「フォントの合字を有効にする」で出るかどうかも確かめる（結果はREADMEに書く）
+  - メモ: VS CodeとWindows Terminalで確認（ユーザーの報告）。IntelliJ IDEAでは、PlejetJP NFとPlejetJP35 NFを設定し、1:2と3:5が問題なく表示できた
+- [x] W3-7 【ユーザー】VS Codeで`dlig`を指定すると合字が出る。JetBrains系IDEの「フォントの合字を有効にする」で出るかどうかも確かめる（結果はREADMEに書く）
   - 依存: W3-6
+  - メモ: VS Codeのエディターは`"editor.fontLigatures": "'dlig'"`で合字が出る（`true`や引用符なしでは出ない）。統合ターミナルは`terminal.integrated.fontLigatures.featureSettings`に`dlig`を指定すると出る。IntelliJ IDEAは「フォントの合字を有効にする」では、オンでもオフでも合字が出ない。2026.3.2では、タイポグラフィ設定の文字バリアントで「随意合字」を有効にすると出る（ユーザーの報告）。T5-4でREADMEに書く
 - [ ] W3-8 【ユーザー】macOSのターミナルとVS Codeで、一覧に等幅フォントとして出て、同じ見本が崩れずに見える
   - 依存: W3-4
 
