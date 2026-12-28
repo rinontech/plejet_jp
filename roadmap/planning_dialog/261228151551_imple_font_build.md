@@ -1,6 +1,6 @@
 # PlejetJP 実装計画（imple）
 
-- 対象のプランアセット：[plejet_jp_SPEC_v2.md](../specs/plejet_jp_SPEC_v2.md)
+- 対象のプランアセット：[plejet_jp_SPEC_v3.md](../specs/plejet_jp_SPEC_v3.md)
 - 要件の正本はスペックシート。この文書は、それを「どう作るか」だけを定める
 
 ## 1. 方針
@@ -25,7 +25,7 @@ plejet_jp/
 │  ├─ widths.py           字幅の判定
 │  ├─ glyph_sources/      base（約束）、latin、japanese、symbols、visible_space
 │  ├─ composer.py         合成
-│  ├─ features.py         合字の移動と除去
+│  ├─ features.py         合字の除去
 │  ├─ naming.py           名前、著作権表示、版
 │  ├─ metrics.py          行の高さ、等幅の印、文字コードの範囲
 │  ├─ hinting.py          ttfautohintの呼び出し
@@ -98,7 +98,7 @@ half = 540
 full = 1080
 latin_scale = 0.9
 symbols = true
-ligatures = "discretionary"   # または "none"
+ligatures = "contextual"   # または "none"
 package = "PlejetJP_NF"
 ```
 
@@ -159,7 +159,7 @@ package = "PlejetJP_NF"
 
 次の順で適用する。
 
-1. **合字**：`discretionary`は、機能表の`calt`を`dlig`に付け替える（機能表はタグの順に並べ直し、各言語の参照番号も直す）。`none`は`calt`を取り除く。どちらも、`calt`の処理はほかの機能と共有されていないことを確認済み（154個すべて専用）
+1. **合字**：`contextual`は、機能表を変えず、`calt`に残す。`none`は`calt`を取り除く（各言語の参照番号も直す）。`calt`の処理はほかの機能と共有されていないことを確認済み（154個すべて専用）
 2. **不要な字形と処理の除去**
 3. **名前と版**：ID 1・2・3・4・5・6・0・13・14と、`head.fontRevision`、`macStyle`、`fsSelection`、`usWeightClass`。版の正本は`pyproject.toml`
 4. **寸法**：hhea、typo、winとも1020・300、行間0。等幅の印（`post.isFixedPitch`、PANOSE、`xAvgCharWidth`は半角の幅）と、日本語を含む文字コードの範囲
@@ -192,7 +192,7 @@ package = "PlejetJP_NF"
 | 字幅が3種類だけ、幅の比、半角の記号、`｛｝`、結合文字 | `inspection/widths.py` | 表の値と、uharfbuzzで組んだ幅 |
 | ブロック要素の高さ | `inspection/widths.py` | 字形の上端と下端 |
 | 収録文字の欠け、NFの混入 | `inspection/coverage.py` | 材料の文字一覧との差、字形の比較 |
-| 合字の既定と`dlig`、NL、`zero` | `inspection/shaping.py` | uharfbuzzで組んだ字形の名前 |
+| 合字の既定と`calt`の無効化、NL、`zero` | `inspection/shaping.py` | uharfbuzzで組んだ字形の名前 |
 | 名前、著作権表示、8ファミリーの重複、RegularとBoldの組 | `inspection/names.py` | name、OS/2、head |
 | zipのライセンス文 | `inspection/packages.py` | zipの中身の一覧 |
 | Linuxでの認識 | CI | `fc-scan`で字幅の種類を確かめる |

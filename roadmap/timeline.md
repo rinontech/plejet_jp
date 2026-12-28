@@ -1,2 +1,3 @@
 - 261227132757 プランアセット v1：プロジェクト・スタート
 - 261227142818 プランアセット v2：ヒント付けの採用と、U+0361の配置の変更 ← development/261227142606_change_hinting_and_double_mark.md
+- 261228151551 プランアセット v3：合字を`calt`に残す形に変更 ← development/261228151424_change_ligatures_in_calt.md

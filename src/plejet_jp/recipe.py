@@ -11,7 +11,7 @@ from typing import Protocol
 from fontTools.ttLib import TTFont
 
 from plejet_jp.composer import UnusedRemoval
-from plejet_jp.features import DiscretionaryLigatures, NoLigatures
+from plejet_jp.features import NoLigatures
 from plejet_jp.glyph_sources.base import CellMetrics, GlyphSource
 from plejet_jp.glyph_sources.japanese import JapaneseSource
 from plejet_jp.glyph_sources.latin import LatinSource, make_latin_base
@@ -73,11 +73,9 @@ def make_recipe(
         private_use, others = make_symbol_sources(TTFont(materials[SYMBOLS][weight]), cell)
         sources = [private_use, *sources, others]
         copyrights.append(NERD_FONTS_COPYRIGHT)
-    ligature_steps: list[FontStep] = (
-        [DiscretionaryLigatures()]
-        if family.ligatures is Ligatures.DISCRETIONARY
-        else [NoLigatures(), UnusedRemoval()]
-    )
+    ligature_steps: list[FontStep] = []
+    if family.ligatures is Ligatures.NONE:
+        ligature_steps = [NoLigatures(), UnusedRemoval()]
     return Recipe(
         base=base,
         sources=(VisibleSpaceSource(cell), *sources),

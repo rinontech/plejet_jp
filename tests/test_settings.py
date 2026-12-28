@@ -38,7 +38,7 @@ def test_real_settings_load() -> None:
         ("materials.toml", "bold = ", "heavy = ", "足りない項目"),
         ("families.toml", "half = 540\n", "", "足りない項目"),
         ("families.toml", "symbols = false", "symbols = 0", "型が違います"),
-        ("families.toml", 'ligatures = "discretionary"', 'ligatures = "always"', "使えません"),
+        ("families.toml", 'ligatures = "contextual"', 'ligatures = "always"', "使えません"),
         ("families.toml", 'name = "PlejetJP NF"', 'name = "PlejetJP"', "重複"),
         ("characters.toml", "0xFF5B, 0xFF5D", "0xFF5B, 0xFF5B", "重複"),
         ("characters.toml", "[0x2580, 0x259F]", "[0x259F, 0x2580]", "開始が終了より後"),

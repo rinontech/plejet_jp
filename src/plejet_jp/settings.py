@@ -19,7 +19,7 @@ class Weight(Enum):
 
 
 class Ligatures(Enum):
-    DISCRETIONARY = "discretionary"
+    CONTEXTUAL = "contextual"
     NONE = "none"
 
 

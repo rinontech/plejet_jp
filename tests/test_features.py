@@ -6,7 +6,7 @@ from fontTools.ttLib import TTFont
 from sample_fonts import make_latin_font
 
 from plejet_jp.composer import UnusedRemoval
-from plejet_jp.features import DiscretionaryLigatures, FeatureError, NoLigatures
+from plejet_jp.features import FeatureError, NoLigatures
 
 
 def shape(
@@ -24,37 +24,9 @@ def shape(
     return [hb_font.glyph_to_string(info.codepoint) for info in run.glyph_infos]
 
 
-def test_ligatures_need_dlig() -> None:
-    before = make_latin_font()
-    after = DiscretionaryLigatures().apply(make_latin_font())
-
-    assert shape(before, "=>") == ["equal_greater.liga"]
-    assert shape(after, "=>") == ["equal", "greater"]
-    assert shape(after, "=>", {"calt": True}) == ["equal", "greater"]
-    assert shape(after, "=>", {"dlig": True}) == ["equal_greater.liga"]
-
-
-@pytest.mark.parametrize("language", ["en", "tr"])
-def test_other_features_keep_working(language: str) -> None:
-    font = DiscretionaryLigatures().apply(make_latin_font())
-
-    assert shape(font, "0a", {"zero": True}, language) == ["zero.zero", "a"]
-    assert shape(font, "0a", {"ss01": True}, language) == ["zero", "a.ss01"]
-
-
-def test_features_stay_in_tag_order() -> None:
-    font = DiscretionaryLigatures().apply(make_latin_font())
-
-    tags = [record.FeatureTag for record in font["GSUB"].table.FeatureList.FeatureRecord]
-    assert tags == sorted(tags)
-    assert "calt" not in tags
-
-
-def test_a_font_without_ligatures_stops() -> None:
-    font = DiscretionaryLigatures().apply(make_latin_font())
-
-    with pytest.raises(FeatureError):
-        DiscretionaryLigatures().apply(font)
+def test_the_material_has_ligatures_by_default() -> None:
+    assert shape(make_latin_font(), "=>") == ["equal_greater.liga"]
+    assert shape(make_latin_font(), "=>", {"calt": False}) == ["equal", "greater"]
 
 
 @pytest.mark.parametrize("language", ["en", "tr"])

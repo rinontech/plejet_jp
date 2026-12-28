@@ -26,11 +26,11 @@ from plejet_jp.settings import Ligatures, Weight, load_settings
 
 FAMILIES = {family.name: family for family in load_settings(REPOSITORY / "config").families}
 LIGATURES = """
-feature dlig {
+feature calt {
   sub uni0021 uni003D uni003D by not_equal.liga;
   sub uni003D uni003E by arrow.liga;
   sub uni002D uni003E by arrow.liga;
-} dlig;
+} calt;
 """
 ZERO = """
 feature zero { sub uni0030 by zero.zero; } zero;
@@ -40,7 +40,7 @@ feature zero { sub uni0030 by zero.zero; } zero;
 def complete_font(family_name: str = "PlejetJP") -> TTFont:
     """公開の条件をすべて満たす、最小限のフォント。"""
     family = FAMILIES[family_name]
-    ligatures = family.ligatures is Ligatures.DISCRETIONARY
+    ligatures = family.ligatures is Ligatures.CONTEXTUAL
     half: tuple[int, Box] = (family.half, (10, 0, 530, 700))
     widths: dict[str, tuple[int, Box | None]] = {}
     widths |= dict.fromkeys(HALF_CHARACTERS + "!=>-", half)
@@ -121,8 +121,12 @@ def blank_character(font: TTFont) -> None:
     font["glyf"]["uni0061"] = make_font({"x": (0, None)}, {})["glyf"]["x"]
 
 
-def default_ligatures(font: TTFont) -> None:
-    font["GSUB"].table.FeatureList.FeatureRecord[0].FeatureTag = "calt"
+def ligatures_moved_to_dlig(font: TTFont) -> None:
+    font["GSUB"].table.FeatureList.FeatureRecord[0].FeatureTag = "dlig"
+
+
+def ligatures_that_cannot_be_disabled(font: TTFont) -> None:
+    font["GSUB"].table.FeatureList.FeatureRecord[0].FeatureTag = "ccmp"
 
 
 def no_slashed_zero(font: TTFont) -> None:
@@ -159,7 +163,8 @@ def proportional(font: TTFont) -> None:
         (line_gap, "行の高さ（hhea）"),
         (missing_character, "欠けています: U+0061"),
         (blank_character, "空白になっています: U+0061"),
-        (default_ligatures, "=>が、既定で合字になります"),
+        (ligatures_moved_to_dlig, "=>が、既定で合字になりません"),
+        (ligatures_that_cannot_be_disabled, "=>が、caltを無効にしても合字になります"),
         (no_slashed_zero, "zeroを指定しても"),
         (reserved_name, "予約フォント名"),
         (missing_copyright, "IBM Corp.がありません"),
@@ -224,7 +229,7 @@ def test_nl_must_not_have_ligatures(tmp_path: Path) -> None:
     # 合字のある版を、NL版の名前で調べる
     problems = problems_of(complete_font(), tmp_path, "PlejetJPNL-Regular.ttf")
 
-    assert "=>が、dligで合字になります" in problems
+    assert "=>が、既定で合字になります" in problems
 
 
 def saved(font: TTFont, path: Path) -> Path:

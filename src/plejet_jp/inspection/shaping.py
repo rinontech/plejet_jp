@@ -9,16 +9,23 @@ LIGATURES = ("!==", "=>", "->")
 
 
 def check_ligatures(subject: Subject) -> Iterator[str]:
-    """既定とcaltでは置き換わらない。dligでは、合字のあるファミリーだけで置き換わる。"""
-    expects_ligatures = subject.family.ligatures is Ligatures.DISCRETIONARY
+    """合字のあるファミリーは、既定で置き換わり、caltを無効にすると元に戻る。
+
+    合字のないファミリーは、caltやdligを有効にしても置き換わらない。
+    """
+    expects_ligatures = subject.family.ligatures is Ligatures.CONTEXTUAL
     for text in LIGATURES:
         plain = tuple(subject.characters.get(ord(character)) for character in text)
-        if subject.shape(text).glyph_names != plain:
-            yield f"{text}が、既定で合字になります"
-        if subject.shape(text, calt=True).glyph_names != plain:
-            yield f"{text}が、caltで合字になります"
-        if (subject.shape(text, dlig=True).glyph_names != plain) != expects_ligatures:
-            yield f"{text}が、dligで合字に{'なりません' if expects_ligatures else 'なります'}"
+        if expects_ligatures:
+            if subject.shape(text).glyph_names == plain:
+                yield f"{text}が、既定で合字になりません"
+            if subject.shape(text, calt=False).glyph_names != plain:
+                yield f"{text}が、caltを無効にしても合字になります"
+        else:
+            if subject.shape(text).glyph_names != plain:
+                yield f"{text}が、既定で合字になります"
+            if subject.shape(text, calt=True, dlig=True).glyph_names != plain:
+                yield f"{text}が、caltかdligで合字になります"
 
 
 def check_slashed_zero(subject: Subject) -> Iterator[str]:

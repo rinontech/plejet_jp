@@ -1,6 +1,6 @@
 # 8ファミリーの定義。太さ（RegularとBold）は、どのファミリーにも共通。
 # half・full: 半角と全角の字幅（1em = 1000）。latin_scale: 欧文の倍率。
-# symbols: Nerd Fontsの記号の有無。ligatures: "discretionary"（dligで有効）か "none"。
+# symbols: Nerd Fontsの記号の有無。ligatures: "contextual"（caltで提供）か "none"。
 # package: このファミリーを入れるzipの名前（版の部分を除く）。
 
 [[family]]
@@ -10,7 +10,7 @@ half = 540
 full = 1080
 latin_scale = 0.9
 symbols = false
-ligatures = "discretionary"
+ligatures = "contextual"
 package = "PlejetJP"
 
 [[family]]
@@ -20,7 +20,7 @@ half = 540
 full = 1080
 latin_scale = 0.9
 symbols = true
-ligatures = "discretionary"
+ligatures = "contextual"
 package = "PlejetJP_NF"
 
 [[family]]
@@ -50,7 +50,7 @@ half = 600
 full = 1000
 latin_scale = 1.0
 symbols = false
-ligatures = "discretionary"
+ligatures = "contextual"
 package = "PlejetJP"
 
 [[family]]
@@ -60,7 +60,7 @@ half = 600
 full = 1000
 latin_scale = 1.0
 symbols = true
-ligatures = "discretionary"
+ligatures = "contextual"
 package = "PlejetJP_NF"
 
 [[family]]
