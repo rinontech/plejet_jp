@@ -128,7 +128,7 @@ Phaseの推奨: Sonnet・high以上
 
 ## Phase 6: 初回リリース
 Phaseの推奨: Sonnet・high以上
-引き継ぎ: T6-1〜T6-3は完了（`v0.1.0`のタグはpush済み）。次はW6-1（`Sonnet・medium以上`）で、タグのCIと下書きリリースを確かめる。
+引き継ぎ: T6-1〜T6-3は完了（`v0.1.0`のタグはpush済み）。W6-1は通過。次はユーザーのW6-2（下書きのzipで表示を確かめて、リリースを公開する）。
 - [x] T6-1 【エージェント】リリース準備をする（`CHANGELOG.md`、版`0.1.0`、`CONTRIBUTING.md`のリリース手順、checkコマンドと`plejet all`の確認、`timeline.md`の行）。コミットメッセージと、タグのコマンドを提示して停止する
   - 依存: W5-2, W5-3
   - 実施: Sonnet・?
