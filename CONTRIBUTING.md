@@ -69,6 +69,21 @@ uv run python scripts/check.py
 
 Ruff（lintと書式）、mypy（型）、pytestを並列に実行し、失敗した部分だけを表示します。書式は`uv run ruff format .`で直せます。テストは材料がなくても動きます。
 
+## CI
+
+GitHub Actionsのワークフローは2つです。
+
+| ワークフロー | 起動 | 内容 |
+|---|---|---|
+| `check` | ブランチへのpush | checkコマンド |
+| `build` | `v*`タグのpush、手動 | checkコマンド、`plejet all`、fontconfigの検査。zipは実行結果のアーティファクト`packages`に7日間残る |
+
+- `v*`タグのときは、タグと`pyproject.toml`の版が一致することも確かめ、最後に下書きのリリースを作ります。公開は手動です。手動の起動では、リリースを作りません
+- 手動の起動は、Actionsの画面か`gh workflow run build.yml`で行います。ワークフローのファイルが既定のブランチ（`main`）にないと起動できません
+- 材料のzipは、`config/materials.toml`をキーにしてキャッシュします
+- fontconfigの検査（`scripts/check_fontconfig.py`）は、`fc-scan`で字幅の種類を読みます。1:2のファミリーは、等幅系（`spacing`が90以上）でなければ失敗します。3:5のファミリーは、字幅の比が2:1でないためfontconfigがプロポーショナルと判定するので、値を表示するだけです
+- アクションはコミットのハッシュで固定しています。更新するときは、版のコメントも直してください
+
 ## 構成
 
 | 場所 | 内容 |
@@ -78,7 +93,8 @@ Ruff（lintと書式）、mypy（型）、pytestを並列に実行し、失敗�
 | `config/characters.toml` | 字幅と字形の例外 |
 | `src/plejet_jp/` | ビルドツール（`plejet`コマンド） |
 | `licenses/` | zipに入れるライセンス文と、記号の出所の一覧 |
-| `scripts/check.py` | checkコマンド |
+| `scripts/` | checkコマンドと、CIで使うfontconfigの検査 |
+| `.github/workflows/` | CIのワークフロー |
 | `tests/` | テスト |
 | `roadmap/` | スペックシート、実装計画、タスク、検証項目、変更の記録 |
 | `.cache/` | 取得した材料（Gitの対象外） |
