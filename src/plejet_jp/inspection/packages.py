@@ -29,6 +29,7 @@ SYMBOL_LICENSES = tuple(
         "devicon.txt",
         "devicons_vorillaz.txt",
         "extraglyphs_hack.txt",
+        "fira_code.txt",
         "font_awesome.txt",
         "font_awesome_extension.txt",
         "font_logos.txt",

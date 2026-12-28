@@ -37,25 +37,35 @@ PlejetJPが、上の記号に加えた変更：
 - URL：https://github.com/devicons/devicon
 - 版：2.17.0
 - ライセンス文：[devicon.txt](devicon.txt)
-- Nerd Fontsが加えた変更：線画でない版を選んで、独自のアイコンフォントにまとめた。取り込みに問題があった字形や複雑すぎる字形は、手直しした
+- Nerd Fontsが加えた変更：単色の版（plain）を優先して選び、独自のアイコンフォントにまとめた。取り込みに問題があった字形や複雑すぎる字形は、手直しした
 
 ## Devicons（分岐前の版）
 
-- 作者：vorillaz
+- 作者：Theodore Vorillas（vorillaz）
 - ライセンス：MIT
 - URL：https://github.com/vorillaz/devicons
 - 版：1.8.1（Nerd Fontsの呼び方。公式の1.8.1はなく、既定のブランチから取られたもの）
 - ライセンス文：[devicons_vorillaz.txt](devicons_vorillaz.txt)
 - Nerd Fontsが加えた変更：Deviconに引き継がれなかった少数の字形を、Deviconの字形と同じフォントにまとめた
 
-## extraglyphs（括弧とプログレスバー）
+## Hack（太い括弧）
 
-- 作者：Source Foundry Authors（Hack）
+- 作者：Source Foundry Authors
 - ライセンス：MIT（もとのBitstream Vera Sans Monoに由来する部分は、Bitstream Vera License）
 - URL：https://github.com/source-foundry/Hack
-- 版：Nerd Fontsは版を示していない。ライセンス文は3.003のもの
+- 版：3.003
 - ライセンス文：[extraglyphs_hack.txt](extraglyphs_hack.txt)
-- Nerd Fontsが加えた変更：U+276C〜2771（太い括弧）とU+EE00〜EE0B（プログレスバーとスピナー）の字形を取り出した
+- Nerd Fontsが加えた変更：U+276C〜2771（太い括弧）の字形を取り出した
+
+## Fira Code（プログレスバーとスピナー）
+
+- 作者：The Fira Code Project Authors
+- ライセンス：SIL Open Font License 1.1
+- URL：https://github.com/tonsky/FiraCode
+- 版：Nerd Fontsは版を示していない。ライセンス文は、取り込まれた時点（2024年11月）で最新の6.2のもの
+- ライセンス文：[fira_code.txt](fira_code.txt)
+- Nerd Fontsが加えた変更：U+EE00〜EE0Bの字形を取り出し、字形の左右のはみ出しを除いた
+- 補足：Nerd Fontsの出所の表には載っていないが、Nerd Fontsの変更履歴に、Fira Codeから採ったと書かれている
 
 ## Font Awesome
 
