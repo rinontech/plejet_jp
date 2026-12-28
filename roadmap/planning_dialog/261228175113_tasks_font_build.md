@@ -113,7 +113,7 @@ Phaseの推奨: Sonnet・high以上
 
 ## Phase 5: CIとREADME
 Phaseの推奨: Sonnet・high以上
-引き継ぎ: T5-1〜T5-4は完了。W5-1・W5-2は通過。次はW5-3（ユーザー）、そのあとT6-1。READMEは`CHANGELOG.md`にリンクしており、このファイルはT6-1で作る。
+引き継ぎ: T5-1〜T5-4は完了。W5-1・W5-2は通過。Phase 5は検証まで完了（W5-3通過）。次はT6-1（`Sonnet・high以上`）。READMEは`CHANGELOG.md`にリンクしており、このファイルはT6-1で作る。
 - [x] T5-1 【エージェント】CIのワークフローを作る。push時にcheckコマンドを実行する。`v*`タグでは、ビルド、検査、Ubuntuでの等幅の認識の検査、下書きリリースの作成まで行う。手動でも起動でき、その場合はリリースを作らない。材料はキャッシュする
   - 依存: T4-4
   - 実施: Sonnet・high
