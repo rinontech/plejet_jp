@@ -77,8 +77,9 @@
   - 依存: T3-7
   - 実施: Sonnet・medium
   - メモ: 仕様変更の前（7b4af96）のコードで作った16ファイルと比較。合字あり版の8ファイルは、GSUBの機能名（dlig→calt）以外が同じ。NL版の8ファイルはバイト単位で一致
-- [ ] W3-11 【ユーザー】Windowsで16ファイルを入れ直し、VS Code、IntelliJ IDEA、Windows Terminalで、合字を出す・出さないを切り替えられる。NL版では出ない（切り替え方はREADMEに書く）
+- [x] W3-11 【ユーザー】Windowsで16ファイルを入れ直し、VS Code、IntelliJ IDEA、Windows Terminalで、合字を出す・出さないを切り替えられる。NL版では出ない（切り替え方はREADMEに書く）
   - 依存: W3-10
+  - メモ: VS Code、Windows Terminal、IntelliJ IDEA（2026.3.2）のエディターで問題なし（ユーザーの報告）。IntelliJのターミナルは、合字を有効にして再起動しても、PlejetJPとJetBrains Monoのどちらも合字にならない（IDE側の事情。設定画面のプレビューでは両方とも出る）。T5-4でREADMEに書く
 - [ ] W3-12 【ユーザー】macOSのターミナルとVS Codeで、一覧に等幅フォントとして出て、同じ見本が崩れずに見える。合字を出す・出さないを切り替えられるかも確かめる
   - 依存: W3-10
 
