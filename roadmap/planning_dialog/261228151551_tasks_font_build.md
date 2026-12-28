@@ -93,14 +93,23 @@ Phaseの推奨: Sonnet・high以上
 
 ## Phase 4: ライセンスと梱包
 Phaseの推奨: Sonnet・high以上
-- [ ] T4-1 【エージェント】材料3つと、記号の出所ごとのライセンス原文を、使った版の配布元から集める
+引き継ぎ: T4-1〜T4-4は実装済み（checkコマンドと`plejet all`は通過）。次はW4-1〜W4-3の検証。W4-3は`Opus・high以上`で、見る点はT4-2のメモ。
+- [x] T4-1 【エージェント】材料3つと、記号の出所ごとのライセンス原文を、使った版の配布元から集める
   - 依存: T3-2
-- [ ] T4-2 【エージェント】記号の出所の一覧（名前、作者、ライセンス、URL、加えた変更）を作る
+  - 実施: Sonnet・high
+  - メモ: 記号の出所は、`license-audit.md`の13件に`extraglyphs`（Hack由来の括弧とプログレスバー）を加えた14件。Devicons内のvorillazの少数の字形は、別のライセンス文にした
+- [x] T4-2 【エージェント】記号の出所の一覧（名前、作者、ライセンス、URL、加えた変更）を作る
   - 依存: T4-1
-- [ ] T4-3 【エージェント】zip4つの作成（`packaging.py`・`plejet package`）を作る。日時と並びを固定する
+  - 実施: Sonnet・high
+  - メモ: `licenses/symbols/SOURCES.md`。W4-3の突き合わせで見る点：Font Logosの版（Nerd Fontsの表は1.3.0、字形フォントは1.4.0）、Weather Iconsの原文（配布元にファイルがなく、Nerd Fontsの同梱はひな形のまま）、Codicons中のGitロゴ（CC BY 3.0）
+- [x] T4-3 【エージェント】zip4つの作成（`packaging.py`・`plejet package`）を作る。日時と並びを固定する
   - 依存: T3-6, T4-2
-- [ ] T4-4 【エージェント】zipの検査と`plejet all`を作り、`CONTRIBUTING.md`にビルドの手順を書く
+  - 実施: Sonnet・high
+  - メモ: zipは`build/packages/`に作る。直下にフォント4つと`OFL.txt`、`licenses/`に材料3つの原文（4つのzip共通）と、NF版だけ記号の一覧と原文。作り直すときは古いzipを消す
+- [x] T4-4 【エージェント】zipの検査と`plejet all`を作り、`CONTRIBUTING.md`にビルドの手順を書く
   - 依存: T4-3
+  - 実施: Sonnet・high
+  - メモ: 実物の材料で`plejet all`が通る（16ファイルとzip4つが合格、約1分30秒）。zipを作り直してもSHA-256は同じ
 
 ## Phase 5: CIとREADME
 Phaseの推奨: Sonnet・high以上

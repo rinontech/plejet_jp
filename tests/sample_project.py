@@ -15,6 +15,7 @@ REPOSITORY = Path(__file__).resolve().parent.parent
 def make_project(root: Path) -> Path:
     """本物の設定のうち、材料だけを小さなフォントに差し替える。"""
     shutil.copytree(REPOSITORY / "config", root / "config")
+    shutil.copytree(REPOSITORY / "licenses", root / "licenses")
     (root / "pyproject.toml").write_text('[project]\nversion = "0.1.0"\n', encoding="utf-8")
     fonts = {
         "jetbrains_mono": make_latin_font(),

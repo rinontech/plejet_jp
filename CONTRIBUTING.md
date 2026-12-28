@@ -24,16 +24,42 @@ uv run plejet fetch
 
 ## ビルドと検査
 
+配布するzipまで、1つのコマンドで作れます。
+
+```sh
+uv run plejet all
+```
+
+材料の取得と照合、全16ファイルの合成、フォントの検査、zipの作成、zipの検査を順に行います。フォントの検査に落ちた場合は、zipを作りません。材料の取得を除いて、数分で終わります（論理CPU 12の端末で約1分30秒）。
+
+手順を分けて実行することもできます。
+
 ```sh
 uv run plejet build --family PlejetJP
 uv run plejet inspect
+uv run plejet package
 ```
 
 - `plejet build`は、フォントを`build/fonts/`に作ります。`--weight regular`か`--weight bold`で、太さを1つに絞れます。1ファイルに約13〜20秒かかります。複数のファイルは並列に作り、同時に作る数は`--jobs`で指定できます（既定は論理CPUの半分。1件のメモリは約0.5GB）
 - `plejet`を同時に2つ起動しないでください。どちらも材料を`.cache/`に取り出し直すため、読み込みに失敗することがあります
-- `plejet inspect`は、`build/fonts/`のフォントを読み、公開の条件（字幅、行の高さ、収録文字、記号の収録と混入、合字、名前の重複、ライセンスの表記）を確かめます
+- `plejet inspect`は、`build/fonts/`のフォントを読み、公開の条件（字幅、行の高さ、収録文字、記号の収録と混入、合字、名前の重複、ライセンスの表記）を確かめます。`build/packages/`にzipがあれば、入っているファイル、ライセンス文、フォントが`build/fonts/`と同じことも確かめます
+- `plejet package`は、全16ファイルがそろっている状態で、zip4つを`build/packages/`に作ります。古いzipは消します。フォントを作り直したら、zipも作り直してください
 - どのフォントにも、最後にttfautohintでヒントを付けます（Windowsの表示倍率100%で、小さい文字を読みやすくするため）
-- 同じ材料と同じ版からは、同じ内容のファイルができます（日時は固定しています）
+- 同じ材料と同じ版からは、同じ内容のフォントができます。zipも、ファイルの並び、日時、属性を固定しています
+
+## ライセンス文
+
+zipに入れるライセンス文は、`licenses/`にあります。
+
+| 場所 | 内容 | 入るzip |
+|---|---|---|
+| `licenses/OFL.txt` | PlejetJPのフォントのSIL OFL 1.1 | すべて |
+| `licenses/materials/` | 材料3つのライセンス原文 | すべて |
+| `licenses/symbols/` | 記号の出所の一覧（`SOURCES.md`）と、各ライセンスの原文 | NF版の2つ |
+
+- 原文は、使った版の配布元のものを、内容を変えずに置いています（`.gitattributes`で改行の変換を止めています）
+- 材料の版を変えるときは、原文と`SOURCES.md`も確かめ直してください
+- ファイルを増減するときは、`src/plejet_jp/inspection/packages.py`の一覧も直してください
 
 ## checkコマンド
 
@@ -51,16 +77,17 @@ Ruff（lintと書式）、mypy（型）、pytestを並列に実行し、失敗�
 | `config/families.toml` | 8ファミリーの定義 |
 | `config/characters.toml` | 字幅と字形の例外 |
 | `src/plejet_jp/` | ビルドツール（`plejet`コマンド） |
+| `licenses/` | zipに入れるライセンス文と、記号の出所の一覧 |
 | `scripts/check.py` | checkコマンド |
 | `tests/` | テスト |
 | `roadmap/` | スペックシート、実装計画、タスク、検証項目、変更の記録 |
 | `.cache/` | 取得した材料（Gitの対象外） |
-| `build/` | ビルドしたフォント（Gitの対象外） |
+| `build/` | ビルドしたフォントとzip（Gitの対象外） |
 
-ビルド用のコードはMITライセンス（`LICENSE`）です。
+ビルド用のコードはMITライセンス（`LICENSE`）、できあがるフォントはSIL OFL 1.1（`licenses/OFL.txt`）です。
 
 ## コードの方針
 
 - 「何を作るか」は`config/`のTOML、「どう作るか」は`src/`の処理に分けます
 - 設定の誤り、SHA-256の不一致は、黙って飛ばさず、その場で止めます
-- 完成品の検査（`src/plejet_jp/inspection/`）は、フォントファイルだけを読みます。合成のコードを呼びません（作る側と調べる側で、同じ誤りを共有しないため）
+- 完成品の検査（`src/plejet_jp/inspection/`）は、できあがったフォントとzipを読みます。合成と梱包のコードを呼びません（作る側と調べる側で、同じ誤りを共有しないため）

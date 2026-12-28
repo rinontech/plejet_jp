@@ -10,8 +10,10 @@ from plejet_jp.composer import CompositionError
 from plejet_jp.features import FeatureError
 from plejet_jp.glyph_sources.base import GlyphSourceError
 from plejet_jp.hinting import HintingError
+from plejet_jp.inspection.packages import check_packages
 from plejet_jp.inspection.runner import inspect_file, inspect_set
 from plejet_jp.materials import MaterialError, fetch
+from plejet_jp.packaging import PackagingError, package
 from plejet_jp.parallel import default_jobs, in_parallel
 from plejet_jp.settings import Settings, SettingsError, Weight, load_settings, load_version
 
@@ -19,6 +21,8 @@ from plejet_jp.settings import Settings, SettingsError, Weight, load_settings, l
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT_FILE = "pyproject.toml"
 FONT_DIRECTORY = Path("build", "fonts")
+PACKAGE_DIRECTORY = Path("build", "packages")
+LICENSE_DIRECTORY = "licenses"
 
 # 収録文字が1つも欠けてはならない材料
 COMPLETE_MATERIALS = ("jetbrains_mono", "plex_sans_jp")
@@ -31,6 +35,7 @@ ERRORS = (
     CompositionError,
     FeatureError,
     HintingError,
+    PackagingError,
 )
 
 
@@ -45,6 +50,10 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
                 _build(settings, root, options.family, options.weight, options.jobs)
             case "inspect":
                 return 0 if _inspect(settings, root) else 1
+            case "package":
+                _package(settings, root)
+            case "all":
+                return 0 if _all(settings, root, options.jobs) else 1
     except ERRORS as error:
         print(f"エラー: {error}", file=sys.stderr)
         return 1
@@ -60,14 +69,21 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument(
         "--weight", choices=[weight.value for weight in Weight], help="省くとRegularとBold"
     )
-    build.add_argument(
+    _add_jobs(build)
+    commands.add_parser("inspect", help="完成したフォントと、zipがあればzipを検査する")
+    commands.add_parser("package", help="配布するzipを作る")
+    everything = commands.add_parser("all", help="材料の取得、合成、検査、zip作成を順に行う")
+    _add_jobs(everything)
+    return parser
+
+
+def _add_jobs(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
         "--jobs",
         type=_positive,
         default=default_jobs(),
         help="同時に作るファイルの数（既定: 論理CPUの半分）",
     )
-    commands.add_parser("inspect", help="完成したフォントを検査する")
-    return parser
 
 
 def _positive(text: str) -> int:
@@ -107,8 +123,55 @@ def _build(
         print(f"{path.relative_to(root)}: {path.stat().st_size / 1_000_000:.1f}MB", flush=True)
 
 
+def _package(settings: Settings, root: Path) -> None:
+    paths = package(
+        settings.families,
+        load_version(root / PROJECT_FILE),
+        root / FONT_DIRECTORY,
+        root / LICENSE_DIRECTORY,
+        root / PACKAGE_DIRECTORY,
+    )
+    for path in paths:
+        print(f"{path.relative_to(root)}: {path.stat().st_size / 1_000_000:.1f}MB")
+
+
+def _all(settings: Settings, root: Path, jobs: int) -> bool:
+    """全ファイルを作り直して、zipまで作る。フォントの検査に落ちたら、zipは作らない。"""
+    _build(settings, root, None, None, jobs)
+    if not _inspect_fonts(settings, root):
+        return False
+    _package(settings, root)
+    return _inspect_packages(settings, root)
+
+
 def _inspect(settings: Settings, root: Path) -> bool:
     """問題が1つもなければTrue。"""
+    passed = _inspect_fonts(settings, root)
+    if not any((root / PACKAGE_DIRECTORY).glob("*.zip")):
+        print(f"{PACKAGE_DIRECTORY} にzipがないので、zipは検査しません")
+        return passed
+    return _inspect_packages(settings, root) and passed
+
+
+def _inspect_packages(settings: Settings, root: Path) -> bool:
+    results = check_packages(
+        root / PACKAGE_DIRECTORY,
+        settings.families,
+        load_version(root / PROJECT_FILE),
+        root / FONT_DIRECTORY,
+    )
+    for name, problems in results.items():
+        _report(name, problems)
+    return not any(results.values())
+
+
+def _report(name: str, problems: Sequence[str]) -> None:
+    print(f"{name}: {'問題があります' if problems else '合格'}")
+    for problem in problems:
+        print(f"  - {problem}")
+
+
+def _inspect_fonts(settings: Settings, root: Path) -> bool:
     paths = sorted((root / FONT_DIRECTORY).glob("*.ttf"))
     if not paths:
         print(f"エラー: {FONT_DIRECTORY} に、検査するフォントがありません", file=sys.stderr)
@@ -121,9 +184,7 @@ def _inspect(settings: Settings, root: Path) -> bool:
     targets = [(path, settings.families, version, materials, symbols) for path in paths]
     results = in_parallel(inspect_file, targets, default_jobs())
     for path, problems in zip(paths, results, strict=True):
-        print(f"{path.name}: {'問題があります' if problems else '合格'}")
-        for problem in problems:
-            print(f"  - {problem}")
+        _report(path.name, problems)
         passed = passed and not problems
     problems = inspect_set(paths)
     if problems:
