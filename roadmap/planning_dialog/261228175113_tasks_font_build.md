@@ -128,8 +128,10 @@ Phaseの推奨: Sonnet・high以上
 
 ## Phase 6: 初回リリース
 Phaseの推奨: Sonnet・high以上
-- [ ] T6-1 【エージェント】リリース準備をする（`CHANGELOG.md`、版`0.1.0`、`CONTRIBUTING.md`のリリース手順、checkコマンドと`plejet all`の確認、`timeline.md`の行）。コミットメッセージと、タグのコマンドを提示して停止する
+引き継ぎ: T6-1は完了。次はユーザーのT6-2、T6-3。タグは、`dev`を`main`に取り込んでから、`main`に付ける。タグのpush後にW6-1（`Sonnet・medium以上`）。
+- [x] T6-1 【エージェント】リリース準備をする（`CHANGELOG.md`、版`0.1.0`、`CONTRIBUTING.md`のリリース手順、checkコマンドと`plejet all`の確認、`timeline.md`の行）。コミットメッセージと、タグのコマンドを提示して停止する
   - 依存: W5-2, W5-3
+  - 実施: Sonnet・?
 - [ ] T6-2 【ユーザー】リポジトリを公開に切り替え、About欄を設定する
   - 依存: T6-1
 - [ ] T6-3 【ユーザー】コミットし、`v0.1.0`のタグをpushする

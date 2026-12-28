@@ -84,6 +84,27 @@ GitHub Actionsのワークフローは2つです。
 - fontconfigの検査（`scripts/check_fontconfig.py`）は、`fc-scan`で字幅の種類を読みます。1:2のファミリーは、等幅系（`spacing`が90以上）でなければ失敗します。3:5のファミリーは、字幅の比が2:1でないためfontconfigがプロポーショナルと判定するので、値を表示するだけです
 - アクションはコミットのハッシュで固定しています。更新するときは、版のコメントも直してください
 
+## リリース
+
+版の番号は[セマンティックバージョニング](https://semver.org/lang/ja/)に従います。フォント内部の版とzipの名前は、`pyproject.toml`の`version`から決まります。
+
+1. `pyproject.toml`の`version`を直し、`uv lock`を実行します
+2. `CHANGELOG.md`に、版、日付、利用者向けの変更点を書きます
+3. READMEの特徴、使い方、画像、動作環境が、今回の内容と合っていることを確かめます
+4. `uv run python scripts/check.py`と`uv run plejet all`が通ることを確かめます
+5. `roadmap/timeline.md`に、リリース準備の行（版と、その時点のプランアセットの版）を追記します
+6. コミットして`main`に取り込み、pushします
+7. `main`にタグを付けてpushします
+
+   ```sh
+   git tag v{版} main
+   git push origin v{版}
+   ```
+
+8. `build`ワークフローが下書きのリリースを作ります。zip 4つを確かめてから公開します
+
+下書きのリリースができる前にワークフローが失敗し、コミットの修正が必要な場合は、タグを消してから（`git push origin :refs/tags/v{版}`と`git tag -d v{版}`）、直したコミットに付け直します。
+
 ## 構成
 
 | 場所 | 内容 |
